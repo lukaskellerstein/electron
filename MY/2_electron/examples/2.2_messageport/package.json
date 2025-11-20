@@ -1,0 +1,15 @@
+{
+  "name": "electron-messageport-communication",
+  "version": "1.0.0",
+  "description": "Example 2.2: Direct Renderer Communication via MessagePort",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "keywords": ["electron", "messageport", "direct-communication", "high-performance"],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "electron": "^39.1.1"
+  }
+}

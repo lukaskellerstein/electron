@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Production App</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-container">
+      <header class="app-header">
+        <div class="header-content">
+          <h1>🚀 Production App</h1>
+          <div class="header-actions">
+            <button id="aboutBtn" class="btn btn-outline">About</button>
+          </div>
+        </div>
+      </header>
+
+      <main class="app-main">
+        <div class="content-card">
+          <h2>Welcome to Your Production App</h2>
+          <p>
+            This is a fully configured Electron application ready for
+            distribution.
+          </p>
+
+          <div class="app-info" id="appInfo">
+            <div class="info-grid">
+              <div class="info-item">
+                <span class="info-label">App Name:</span>
+                <span class="info-value" id="appName">-</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Version:</span>
+                <span class="info-value" id="appVersion">-</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Platform:</span>
+                <span class="info-value" id="appPlatform">-</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Architecture:</span>
+                <span class="info-value" id="appArch">-</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Electron:</span>
+                <span class="info-value" id="electronVersion">-</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Chrome:</span>
+                <span class="info-value" id="chromeVersion">-</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="update-status" id="updateStatus">
+            <div class="status-indicator"></div>
+            <span>Checking for updates...</span>
+          </div>
+
+          <div class="features">
+            <h3>Features Included:</h3>
+            <ul>
+              <li>✅ Auto-updates configuration</li>
+              <li>✅ Platform-specific builds (macOS, Windows, Linux)</li>
+              <li>✅ Code signing ready</li>
+              <li>✅ Native installers (DMG, NSIS, AppImage)</li>
+              <li>✅ Application menu</li>
+              <li>✅ Production-ready architecture</li>
+            </ul>
+          </div>
+        </div>
+      </main>
+
+      <footer class="app-footer">
+        <div class="footer-content">
+          <span id="footerStatus">Ready</span>
+          <button id="quitBtn" class="btn btn-text">Quit</button>
+        </div>
+      </footer>
+    </div>
+
+    <!-- About Modal -->
+    <div id="aboutModal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2>About</h2>
+          <button class="modal-close" id="closeModal">&times;</button>
+        </div>
+        <div class="modal-body">
+          <h3 id="modalAppName">My Production App</h3>
+          <p id="modalVersion">Version 1.0.0</p>
+          <p>
+            A production-ready Electron application template with auto-updates
+            and multi-platform support.
+          </p>
+          <p class="modal-copyright">
+            © 2024 Your Company. All rights reserved.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>

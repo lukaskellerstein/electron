@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'"
+    />
+    <title>Hello Electron</title>
+    <style>
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          Oxygen, Ubuntu, Cantarell, sans-serif;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100vh;
+        margin: 0;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+      }
+      .container {
+        text-align: center;
+        background: rgba(255, 255, 255, 0.1);
+        padding: 3rem;
+        border-radius: 20px;
+        backdrop-filter: blur(10px);
+      }
+      h1 {
+        margin: 0 0 1rem 0;
+        font-size: 3rem;
+      }
+      .info {
+        margin: 1rem 0;
+        padding: 1rem;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>🚀 Hello Electron!</h1>
+      <p>Your first desktop app is running</p>
+      <div class="info" id="info">
+        <p>Loading system info...</p>
+      </div>
+    </div>
+
+    <script>
+      // Access the APIs exposed via preload
+      const info = document.getElementById("info");
+      const { platform, versions } = window.electronAPI;
+
+      info.innerHTML = `
+      <p><strong>Platform:</strong> ${platform}</p>
+      <p><strong>Node:</strong> ${versions.node}</p>
+      <p><strong>Chrome:</strong> ${versions.chrome}</p>
+      <p><strong>Electron:</strong> ${versions.electron}</p>
+    `;
+    </script>
+  </body>
+</html>

@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SharedWorker - Multi-Tab Communication</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .status {
+            padding: 20px 30px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .status-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .status-label {
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .status-value {
+            font-family: 'Courier New', monospace;
+            padding: 4px 12px;
+            background: white;
+            border-radius: 4px;
+            border: 1px solid #dee2e6;
+        }
+
+        .status-value.active {
+            background: #d4edda;
+            color: #155724;
+            border-color: #c3e6cb;
+        }
+
+        .status-value.error {
+            background: #f8d7da;
+            color: #721c24;
+            border-color: #f5c6cb;
+        }
+
+        .controls {
+            padding: 30px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #4facfe;
+        }
+
+        button {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(79, 172, 254, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        button.secondary {
+            background: #6c757d;
+        }
+
+        button.danger {
+            background: #dc3545;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .connections {
+            padding: 20px 30px;
+            background: #e7f3ff;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .connections h3 {
+            margin-bottom: 10px;
+            color: #495057;
+            font-size: 14px;
+        }
+
+        .connection-item {
+            padding: 8px 12px;
+            background: white;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            font-size: 13px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .connection-item.you {
+            background: #d4edda;
+            border: 2px solid #28a745;
+        }
+
+        .messages {
+            padding: 30px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .messages h3 {
+            margin-bottom: 15px;
+            color: #495057;
+            font-size: 16px;
+        }
+
+        .message {
+            padding: 12px 16px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border-left: 4px solid #4facfe;
+            background: #f8f9fa;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .message-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 12px;
+        }
+
+        .message-type {
+            font-weight: 600;
+            color: #4facfe;
+        }
+
+        .message-time {
+            color: #6c757d;
+        }
+
+        .message-content {
+            color: #495057;
+            word-wrap: break-word;
+        }
+
+        .message.sent {
+            border-left-color: #28a745;
+            background: #d4edda;
+        }
+
+        .message.sent .message-type {
+            color: #28a745;
+        }
+
+        .message.received {
+            border-left-color: #007bff;
+            background: #cfe2ff;
+        }
+
+        .message.received .message-type {
+            color: #007bff;
+        }
+
+        .message.system {
+            border-left-color: #ffc107;
+            background: #fff3cd;
+        }
+
+        .message.system .message-type {
+            color: #856404;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #6c757d;
+            padding: 40px 20px;
+        }
+
+        .empty-state svg {
+            width: 64px;
+            height: 64px;
+            opacity: 0.5;
+            margin-bottom: 10px;
+        }
+
+        .instructions {
+            padding: 20px 30px;
+            background: #d1ecf1;
+            border-top: 1px solid #e9ecef;
+            color: #0c5460;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .instructions strong {
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .error-message {
+            padding: 20px 30px;
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: none;
+        }
+
+        .error-message.visible {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>👥 SharedWorker</h1>
+            <p>Communication between multiple browser tabs via shared worker</p>
+        </div>
+
+        <div class="error-message" id="errorMessage">
+            <strong>⚠️ SharedWorker Not Supported</strong>
+            <p>Your browser doesn't support SharedWorker. Please use Chrome, Edge, or another compatible browser.</p>
+        </div>
+
+        <div class="status">
+            <div class="status-item">
+                <span class="status-label">Tab ID:</span>
+                <span class="status-value" id="tabId">Generating...</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">Connection ID:</span>
+                <span class="status-value" id="connectionId">Connecting...</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">Worker Status:</span>
+                <span class="status-value" id="workerStatus">Connecting...</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">Active Connections:</span>
+                <span class="status-value" id="activeConnections">0</span>
+            </div>
+        </div>
+
+        <div class="connections">
+            <h3>Connected Tabs:</h3>
+            <div id="connectionList">
+                <div class="empty-state" style="padding: 20px;">No connections yet</div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="input-group">
+                <input type="text" id="messageInput" placeholder="Type your message here..." disabled />
+                <button onclick="sendMessage()" id="sendButton" disabled>Send Message</button>
+            </div>
+            <div class="button-group">
+                <button class="secondary" onclick="sendPing()" id="pingButton" disabled>Send Ping</button>
+                <button class="secondary" onclick="requestConnections()" id="connectionsButton" disabled>Refresh Connections</button>
+                <button class="danger" onclick="clearMessages()">Clear Messages</button>
+            </div>
+        </div>
+
+        <div class="messages">
+            <h3>Message History</h3>
+            <div id="messageList">
+                <div class="empty-state">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                    </svg>
+                    <p>No messages yet. Open this page in multiple tabs to start chatting!</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="instructions">
+            <strong>📝 Instructions:</strong>
+            Open this page in multiple browser tabs. The SharedWorker acts as a central hub that coordinates communication between all tabs. Unlike BroadcastChannel, messages go through the worker, which can add logic and state management.
+        </div>
+    </div>
+
+    <script>
+        // Check SharedWorker support
+        if (!window.SharedWorker) {
+            document.getElementById('errorMessage').classList.add('visible');
+            document.getElementById('workerStatus').textContent = 'Not Supported';
+            document.getElementById('workerStatus').classList.add('error');
+            console.error('SharedWorker is not supported in this browser');
+        } else {
+            initializeSharedWorker();
+        }
+
+        function initializeSharedWorker() {
+            // Generate unique tab ID
+            const TAB_ID = 'Tab-' + Math.random().toString(36).substr(2, 9);
+            document.getElementById('tabId').textContent = TAB_ID;
+
+            let connectionId = null;
+            let worker = null;
+
+            try {
+                // Create SharedWorker
+                worker = new SharedWorker('shared-worker.js');
+                console.log(`[${TAB_ID}] SharedWorker created`);
+
+                // Handle messages from worker
+                worker.port.onmessage = (event) => {
+                    const data = event.data;
+                    console.log(`[${TAB_ID}] Received:`, data);
+
+                    switch (data.type) {
+                        case 'CONNECTED':
+                            connectionId = data.connectionId;
+                            document.getElementById('connectionId').textContent = connectionId;
+                            document.getElementById('workerStatus').textContent = 'Connected';
+                            document.getElementById('workerStatus').classList.add('active');
+
+                            // Enable controls
+                            document.getElementById('messageInput').disabled = false;
+                            document.getElementById('sendButton').disabled = false;
+                            document.getElementById('pingButton').disabled = false;
+                            document.getElementById('connectionsButton').disabled = false;
+
+                            // Send initial presence
+                            worker.port.postMessage({
+                                type: 'PRESENCE',
+                                tabId: TAB_ID,
+                                timestamp: Date.now()
+                            });
+
+                            // Request connection list
+                            requestConnections();
+
+                            addMessage({
+                                type: 'system',
+                                messageType: 'SYSTEM',
+                                content: `Connected to SharedWorker (Connection ID: ${connectionId})`,
+                                tabId: 'System',
+                                timestamp: Date.now()
+                            });
+                            break;
+
+                        case 'MESSAGE':
+                        case 'PING':
+                        case 'PRESENCE':
+                            addMessage({
+                                type: 'received',
+                                messageType: data.type,
+                                content: data.message || `${data.type} from ${data.tabId}`,
+                                tabId: data.tabId,
+                                timestamp: data.timestamp
+                            });
+                            break;
+
+                        case 'CONNECTION_LIST':
+                            updateConnectionList(data.connections, connectionId);
+                            document.getElementById('activeConnections').textContent = data.totalConnections;
+                            break;
+
+                        case 'CONNECTION_CLOSED':
+                            addMessage({
+                                type: 'system',
+                                messageType: 'SYSTEM',
+                                content: `Connection ${data.connectionId} closed`,
+                                tabId: 'System',
+                                timestamp: data.timestamp
+                            });
+                            requestConnections();
+                            break;
+                    }
+                };
+
+                // Handle errors
+                worker.port.onerror = (error) => {
+                    console.error('SharedWorker error:', error);
+                    document.getElementById('workerStatus').textContent = 'Error';
+                    document.getElementById('workerStatus').classList.remove('active');
+                    document.getElementById('workerStatus').classList.add('error');
+                };
+
+                // Start the port
+                worker.port.start();
+
+                // Send message
+                window.sendMessage = function() {
+                    const input = document.getElementById('messageInput');
+                    const message = input.value.trim();
+
+                    if (!message) {
+                        alert('Please enter a message');
+                        return;
+                    }
+
+                    worker.port.postMessage({
+                        type: 'MESSAGE',
+                        tabId: TAB_ID,
+                        message: message,
+                        timestamp: Date.now()
+                    });
+
+                    addMessage({
+                        type: 'sent',
+                        messageType: 'MESSAGE',
+                        content: message,
+                        tabId: TAB_ID,
+                        timestamp: Date.now()
+                    });
+
+                    input.value = '';
+                };
+
+                // Send ping
+                window.sendPing = function() {
+                    worker.port.postMessage({
+                        type: 'PING',
+                        tabId: TAB_ID,
+                        timestamp: Date.now()
+                    });
+
+                    addMessage({
+                        type: 'sent',
+                        messageType: 'PING',
+                        content: 'Ping sent to all tabs',
+                        tabId: TAB_ID,
+                        timestamp: Date.now()
+                    });
+                };
+
+                // Request connections
+                window.requestConnections = function() {
+                    worker.port.postMessage({
+                        type: 'REQUEST_CONNECTIONS',
+                        tabId: TAB_ID,
+                        timestamp: Date.now()
+                    });
+                };
+
+                // Handle Enter key
+                document.getElementById('messageInput').addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        sendMessage();
+                    }
+                });
+
+                // Cleanup on page unload
+                window.addEventListener('beforeunload', () => {
+                    worker.port.postMessage({
+                        type: 'GOODBYE',
+                        tabId: TAB_ID,
+                        timestamp: Date.now()
+                    });
+                });
+
+            } catch (error) {
+                console.error('Error initializing SharedWorker:', error);
+                document.getElementById('workerStatus').textContent = 'Error';
+                document.getElementById('workerStatus').classList.add('error');
+            }
+        }
+
+        // Update connection list
+        function updateConnectionList(connections, currentConnectionId) {
+            const connectionList = document.getElementById('connectionList');
+
+            if (connections.length === 0) {
+                connectionList.innerHTML = '<div class="empty-state" style="padding: 20px;">No connections</div>';
+                return;
+            }
+
+            connectionList.innerHTML = connections.map(conn => `
+                <div class="connection-item ${conn.isYou ? 'you' : ''}">
+                    <span>
+                        <strong>${conn.tabId || 'Unknown'}</strong>
+                        ${conn.isYou ? '(You)' : ''}
+                    </span>
+                    <span style="font-family: 'Courier New', monospace; font-size: 11px;">
+                        Connection #${conn.connectionId}
+                    </span>
+                </div>
+            `).join('');
+        }
+
+        // Add message to display
+        function addMessage({ type, messageType, content, tabId, timestamp }) {
+            const messageList = document.getElementById('messageList');
+
+            // Remove empty state
+            const emptyState = messageList.querySelector('.empty-state');
+            if (emptyState) {
+                emptyState.remove();
+            }
+
+            const messageEl = document.createElement('div');
+            messageEl.className = `message ${type}`;
+
+            const time = new Date(timestamp).toLocaleTimeString();
+
+            messageEl.innerHTML = `
+                <div class="message-header">
+                    <span class="message-type">${messageType}</span>
+                    <span class="message-time">${time}</span>
+                </div>
+                <div class="message-content">
+                    <strong>${tabId}:</strong> ${content}
+                </div>
+            `;
+
+            messageList.appendChild(messageEl);
+            messageList.scrollTop = messageList.scrollHeight;
+        }
+
+        // Clear messages
+        function clearMessages() {
+            const messageList = document.getElementById('messageList');
+            messageList.innerHTML = `
+                <div class="empty-state">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                    </svg>
+                    <p>No messages yet. Open this page in multiple tabs to start chatting!</p>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>

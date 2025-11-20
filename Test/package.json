@@ -1,0 +1,29 @@
+{
+  "name": "electron-react-headless-sample",
+  "version": "1.0.0",
+  "description": "Sample Electron app running React in headless mode",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "start:headless": "electron . --headless",
+    "dev": "concurrently \"npm run dev:react\" \"npm run dev:electron\"",
+    "dev:react": "vite",
+    "dev:electron": "wait-on http://localhost:5173 && electron .",
+    "build:react": "vite build",
+    "preview": "vite preview"
+  },
+  "keywords": ["electron", "react", "headless"],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.2.1",
+    "concurrently": "^8.2.2",
+    "electron": "^28.1.0",
+    "vite": "^5.0.10",
+    "wait-on": "^7.2.0"
+  },
+  "dependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0"
+  }
+}

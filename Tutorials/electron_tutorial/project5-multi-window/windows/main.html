@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'"
+    />
+    <title>Multi-Window Manager</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="header">
+        <h1>🪟 Multi-Window Manager</h1>
+        <p class="subtitle">Main Window - Control Center</p>
+      </header>
+
+      <main class="main">
+        <div class="section">
+          <h2>Create New Windows</h2>
+          <div class="button-grid">
+            <button id="createEditorBtn" class="btn btn-primary">
+              📝 Create Editor Window
+            </button>
+            <button id="createSettingsBtn" class="btn btn-secondary">
+              ⚙️ Open Settings
+            </button>
+            <button id="createModalBtn" class="btn btn-warning">
+              ⚠️ Open Modal Dialog
+            </button>
+            <button id="createDashboardBtn" class="btn btn-info">
+              📊 Open Dashboard
+            </button>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2>Active Windows</h2>
+          <div id="windowList" class="window-list">
+            <p class="empty-state">No windows open</p>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2>Inter-Window Communication</h2>
+          <div class="message-container">
+            <input
+              type="text"
+              id="messageInput"
+              placeholder="Enter message to broadcast..."
+              class="message-input"
+            />
+            <button id="broadcastBtn" class="btn btn-success">
+              📢 Broadcast to All
+            </button>
+          </div>
+          <div id="messagesReceived" class="messages">
+            <p class="empty-state">No messages received</p>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script src="main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "name": "electron-multi-window-communication",
+  "version": "1.0.0",
+  "description": "Example 2.1: Multi-Window Communication via Main Process",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "keywords": ["electron", "multi-window", "ipc", "communication"],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "electron": "^39.1.1"
+  }
+}

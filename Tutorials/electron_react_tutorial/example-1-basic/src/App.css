@@ -1,0 +1,23 @@
+.App {
+  text-align: center;
+  padding: 2rem;
+}
+
+.card {
+  padding: 2rem;
+}
+
+button {
+  font-size: 1rem;
+  padding: 0.6rem 1.2rem;
+  cursor: pointer;
+  background-color: #646cff;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  transition: background-color 0.3s;
+}
+
+button:hover {
+  background-color: #535bf2;
+}

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Example 3.1: Basic IPC - File Manager</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>📂 File Manager - Basic IPC Demo</h1>
+      <p class="subtitle">Demonstrating invoke/handle and send/on patterns</p>
+      <div class="app-info">
+        <span class="badge" id="appInfo">Loading...</span>
+      </div>
+    </header>
+
+    <div class="grid-2col">
+      <!-- File Operations -->
+      <section class="card">
+        <h2>📄 File Operations (invoke/handle)</h2>
+
+        <div class="form-group">
+          <label for="filePath">File Path:</label>
+          <div class="input-with-button">
+            <input type="text" id="filePath" class="input" placeholder="No file selected" readonly>
+            <button onclick="selectFile()" class="btn-secondary">Browse</button>
+          </div>
+        </div>
+
+        <div class="button-group">
+          <button onclick="readFile()" class="btn-primary">Read File</button>
+          <button onclick="saveFileAs()" class="btn-accent">Save As...</button>
+          <button onclick="getFileInfo()" class="btn-secondary">Get Info</button>
+        </div>
+
+        <div class="form-group">
+          <label for="fileContent">File Content:</label>
+          <textarea id="fileContent" class="input" rows="10" placeholder="File content will appear here..."></textarea>
+        </div>
+
+        <div class="button-group">
+          <button onclick="saveFile()" class="btn-primary">Save Current File</button>
+          <button onclick="clearContent()" class="btn-secondary">Clear</button>
+        </div>
+
+        <div id="fileInfo" class="info-box" style="display: none;">
+          <!-- File info will be displayed here -->
+        </div>
+      </section>
+
+      <!-- System Events -->
+      <section class="card">
+        <h2>⚡ System Events (send/on)</h2>
+
+        <div class="form-group">
+          <label>Fire-and-Forget Operations:</label>
+          <div class="button-group">
+            <button onclick="logEvent()" class="btn-secondary">Log Event</button>
+            <button onclick="showNotification()" class="btn-accent">Show Notification</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Long Running Operation:</label>
+          <div class="progress-container">
+            <div class="progress-bar">
+              <div id="progressFill" class="progress-fill" style="width: 0%"></div>
+            </div>
+            <div id="progressText" class="progress-text">0%</div>
+          </div>
+          <div class="button-group">
+            <button onclick="startLongOperation()" class="btn-primary" id="startBtn">Start Operation</button>
+            <button onclick="cancelOperation()" class="btn-danger" id="cancelBtn" disabled>Cancel</button>
+          </div>
+        </div>
+
+        <h3>📊 Real-time Updates from Main</h3>
+        <div id="statusUpdates" class="status-box">
+          <div class="empty-state">Waiting for status updates...</div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Event Log -->
+    <section class="card">
+      <h2>📋 Event Log</h2>
+      <div class="log-controls">
+        <button onclick="clearEventLog()" class="btn-secondary">Clear Log</button>
+        <span class="stat-inline">Total Events: <strong id="eventCount">0</strong></span>
+      </div>
+      <div id="eventLog" class="event-log">
+        <div class="empty-state">No events logged yet</div>
+      </div>
+    </section>
+
+    <!-- Statistics -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-value" id="filesRead">0</div>
+        <div class="stat-label">Files Read</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="filesWritten">0</div>
+        <div class="stat-label">Files Written</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="ipcCalls">0</div>
+        <div class="stat-label">IPC Calls</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="eventsReceived">0</div>
+        <div class="stat-label">Events Received</div>
+      </div>
+    </div>
+
+    <!-- Patterns Explanation -->
+    <section class="card info-card">
+      <h2>ℹ️ IPC Patterns Explained</h2>
+      <div class="patterns-grid">
+        <div class="pattern-box">
+          <h3>Pattern 1: invoke/handle</h3>
+          <p><strong>Use for:</strong> Request-response operations that need return values</p>
+          <p><strong>Examples:</strong></p>
+          <ul>
+            <li>File operations (read, write, delete)</li>
+            <li>Dialog operations (open, save)</li>
+            <li>Fetching app info</li>
+          </ul>
+          <p><strong>Benefits:</strong> Promise-based, clean async/await syntax</p>
+        </div>
+        <div class="pattern-box">
+          <h3>Pattern 2: send/on</h3>
+          <p><strong>Use for:</strong> Fire-and-forget events, no return value needed</p>
+          <p><strong>Examples:</strong></p>
+          <ul>
+            <li>Logging events</li>
+            <li>Notifications</li>
+            <li>Analytics tracking</li>
+          </ul>
+          <p><strong>Benefits:</strong> Fast, non-blocking, event-driven</p>
+        </div>
+        <div class="pattern-box">
+          <h3>Main → Renderer</h3>
+          <p><strong>Use for:</strong> Pushing updates from Main to Renderer</p>
+          <p><strong>Examples:</strong></p>
+          <ul>
+            <li>Progress updates</li>
+            <li>Status changes</li>
+            <li>Real-time notifications</li>
+          </ul>
+          <p><strong>Benefits:</strong> Main can initiate communication, push updates</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>

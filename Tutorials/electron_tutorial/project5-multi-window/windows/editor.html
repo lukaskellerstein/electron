@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'"
+    />
+    <title>Editor Window</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="header header-editor">
+        <h1>📝 Editor Window</h1>
+        <p class="subtitle" id="windowIdDisplay">Window ID: -</p>
+      </header>
+
+      <main class="main">
+        <div class="editor-container">
+          <textarea
+            id="editor"
+            class="editor"
+            placeholder="Start typing..."
+          ></textarea>
+        </div>
+
+        <div class="editor-footer">
+          <span id="charCount">0 characters</span>
+          <button id="sendContentBtn" class="btn btn-primary btn-sm">
+            Send to Main
+          </button>
+        </div>
+
+        <div class="section">
+          <h3>Messages Received</h3>
+          <div id="messagesReceived" class="messages">
+            <p class="empty-state">No messages</p>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script src="editor.js"></script>
+  </body>
+</html>

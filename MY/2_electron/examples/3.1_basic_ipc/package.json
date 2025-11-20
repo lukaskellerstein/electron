@@ -1,0 +1,15 @@
+{
+  "name": "electron-basic-ipc-file-manager",
+  "version": "1.0.0",
+  "description": "Example 3.1: Basic IPC Patterns - File Manager Demo",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "keywords": ["electron", "ipc", "invoke", "handle", "send", "on", "file-manager"],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "electron": "^39.1.1"
+  }
+}

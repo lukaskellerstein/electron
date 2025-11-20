@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global Objects Communication</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: rgba(255,255,255,0.95);
+            margin-bottom: 30px;
+            font-size: 1.2em;
+        }
+
+        .intro {
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 10px;
+            color: white;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .intro h2 {
+            margin-bottom: 10px;
+            font-size: 1.3em;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .panel {
+            background: white;
+            border-radius: 10px;
+            padding: 24px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .panel h2 {
+            color: #fa709a;
+            margin-bottom: 15px;
+            font-size: 1.4em;
+            border-bottom: 2px solid #fa709a;
+            padding-bottom: 10px;
+        }
+
+        .panel h3 {
+            color: #333;
+            margin: 20px 0 10px 0;
+            font-size: 1.1em;
+        }
+
+        .explanation {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid #fa709a;
+        }
+
+        .explanation p {
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 8px;
+        }
+
+        .explanation code {
+            background: #e9ecef;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            color: #d63384;
+            font-size: 0.9em;
+        }
+
+        .demo-area {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        button {
+            background: #fa709a;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+
+        button:hover {
+            background: #e9608a;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(250, 112, 154, 0.4);
+        }
+
+        button.secondary {
+            background: #6c757d;
+        }
+
+        button.secondary:hover {
+            background: #5a6268;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        input:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #fa709a;
+        }
+
+        .output {
+            background: #fff;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            padding: 15px;
+            min-height: 100px;
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+
+        .log-entry {
+            padding: 8px;
+            margin-bottom: 8px;
+            border-radius: 4px;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .log-info {
+            background: #e3f2fd;
+            border-left: 4px solid #2196F3;
+        }
+
+        .log-success {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+        }
+
+        .log-warning {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+        }
+
+        .log-error {
+            background: #f8d7da;
+            border-left: 4px solid #dc3545;
+        }
+
+        .object-tree {
+            background: #282c34;
+            color: #abb2bf;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85em;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .object-tree .key {
+            color: #e06c75;
+        }
+
+        .object-tree .value {
+            color: #98c379;
+        }
+
+        .object-tree .method {
+            color: #61afef;
+        }
+
+        .object-tree .indent {
+            margin-left: 20px;
+        }
+
+        .property-list {
+            columns: 2;
+            column-gap: 20px;
+            margin: 10px 0;
+        }
+
+        .property-list li {
+            padding: 4px 0;
+            break-inside: avoid;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.75em;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        .badge-method {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .badge-property {
+            background: #f3e5f5;
+            color: #7b1fa2;
+        }
+
+        .badge-event {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .nav-buttons {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 10px;
+        }
+
+        .nav-buttons a {
+            display: inline-block;
+            background: white;
+            color: #fa709a;
+            padding: 12px 30px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 600;
+            margin: 0 10px;
+            transition: all 0.3s;
+        }
+
+        .nav-buttons a:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            .property-list {
+                columns: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌐 Global Objects Communication</h1>
+        <p class="subtitle">Understanding window, document, navigator, and other global objects</p>
+
+        <div class="intro">
+            <h2>📚 What Are Global Objects?</h2>
+            <p>
+                JavaScript provides several global objects that serve as communication hubs in the browser:
+            </p>
+            <ul style="margin-left: 20px; margin-top: 10px;">
+                <li><strong>window</strong> - The global object representing the browser window</li>
+                <li><strong>document</strong> - Represents the HTML document (DOM)</li>
+                <li><strong>navigator</strong> - Information about the browser and system</li>
+                <li><strong>location</strong> - Current URL and navigation</li>
+                <li><strong>history</strong> - Browser history manipulation</li>
+                <li><strong>localStorage / sessionStorage</strong> - Client-side storage</li>
+                <li><strong>console</strong> - Debugging and logging</li>
+            </ul>
+        </div>
+
+        <!-- Window Object -->
+        <div class="grid">
+            <div class="panel">
+                <h2>1️⃣ Window Object</h2>
+
+                <div class="explanation">
+                    <p>
+                        The <code>window</code> object is the global object in browsers.
+                        All global variables and functions are properties of window.
+                    </p>
+                </div>
+
+                <h3>Window Properties</h3>
+                <div class="demo-area">
+                    <button onclick="showWindowProperties()">Show Window Info</button>
+                    <div id="windowProps" class="output"></div>
+                </div>
+
+                <h3>Window Methods</h3>
+                <div class="demo-area">
+                    <button onclick="window.alert('This is window.alert()')">Alert</button>
+                    <button onclick="testConfirm()">Confirm</button>
+                    <button onclick="testPrompt()">Prompt</button>
+                    <div id="windowMethods" class="output"></div>
+                </div>
+
+                <h3>Window Events</h3>
+                <div class="demo-area">
+                    <p style="margin-bottom: 10px;">Try resizing the window or scrolling:</p>
+                    <div id="windowEvents" class="output"></div>
+                </div>
+
+                <h3>Timers & Intervals</h3>
+                <div class="demo-area">
+                    <button onclick="startTimer()">Start Timer (3s)</button>
+                    <button onclick="startInterval()">Start Interval</button>
+                    <button onclick="stopInterval()">Stop Interval</button>
+                    <div id="timerOutput" class="output"></div>
+                </div>
+            </div>
+
+            <!-- Document Object -->
+            <div class="panel">
+                <h2>2️⃣ Document Object</h2>
+
+                <div class="explanation">
+                    <p>
+                        The <code>document</code> object represents the HTML document.
+                        It's your main interface for interacting with the DOM.
+                    </p>
+                </div>
+
+                <h3>Document Properties</h3>
+                <div class="demo-area">
+                    <button onclick="showDocumentProperties()">Show Document Info</button>
+                    <div id="docProps" class="output"></div>
+                </div>
+
+                <h3>DOM Manipulation</h3>
+                <div class="demo-area">
+                    <button onclick="createElement()">Create Element</button>
+                    <button onclick="queryElements()">Query Elements</button>
+                    <button onclick="modifyDOM()">Modify DOM</button>
+                    <div id="domOutput" class="output"></div>
+                    <div id="dynamicContainer"></div>
+                </div>
+
+                <h3>Document Events</h3>
+                <div class="demo-area">
+                    <button onclick="setupDocumentEvents()">Setup Events</button>
+                    <button onclick="triggerDocEvents()">Trigger Events</button>
+                    <div id="docEvents" class="output"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigator & Location -->
+        <div class="grid">
+            <div class="panel">
+                <h2>3️⃣ Navigator Object</h2>
+
+                <div class="explanation">
+                    <p>
+                        The <code>navigator</code> object contains information about
+                        the browser, operating system, and device capabilities.
+                    </p>
+                </div>
+
+                <h3>Browser Information</h3>
+                <div class="demo-area">
+                    <button onclick="showNavigatorInfo()">Show Navigator Info</button>
+                    <div id="navInfo" class="output"></div>
+                </div>
+
+                <h3>Geolocation API</h3>
+                <div class="demo-area">
+                    <button onclick="getLocation()">Get Location</button>
+                    <div id="geoOutput" class="output"></div>
+                </div>
+
+                <h3>Online/Offline Detection</h3>
+                <div class="demo-area">
+                    <button onclick="checkOnlineStatus()">Check Status</button>
+                    <p style="font-size: 0.9em; color: #666; margin-top: 10px;">
+                        Try disconnecting your network to test
+                    </p>
+                    <div id="onlineOutput" class="output"></div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h2>4️⃣ Location & History</h2>
+
+                <div class="explanation">
+                    <p>
+                        <code>location</code> manages the current URL,
+                        <code>history</code> manages browser history.
+                    </p>
+                </div>
+
+                <h3>Location Object</h3>
+                <div class="demo-area">
+                    <button onclick="showLocationInfo()">Show Location Info</button>
+                    <div id="locInfo" class="output"></div>
+                </div>
+
+                <h3>URL Manipulation</h3>
+                <div class="demo-area">
+                    <button onclick="parseURL()">Parse URL</button>
+                    <button onclick="modifyHash()">Modify Hash</button>
+                    <div id="urlOutput" class="output"></div>
+                </div>
+
+                <h3>History Navigation</h3>
+                <div class="demo-area">
+                    <button onclick="pushState()">Push State</button>
+                    <button onclick="showHistory()">Show History Info</button>
+                    <div id="historyOutput" class="output"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Storage & Console -->
+        <div class="grid">
+            <div class="panel">
+                <h2>5️⃣ Storage APIs</h2>
+
+                <div class="explanation">
+                    <p>
+                        <code>localStorage</code> persists data permanently,
+                        <code>sessionStorage</code> clears when tab closes.
+                    </p>
+                </div>
+
+                <h3>localStorage</h3>
+                <div class="demo-area">
+                    <input type="text" id="storageKey" placeholder="Key">
+                    <input type="text" id="storageValue" placeholder="Value">
+                    <button onclick="setLocalStorage()">Set localStorage</button>
+                    <button onclick="getLocalStorage()">Get localStorage</button>
+                    <button onclick="clearLocalStorage()">Clear All</button>
+                    <div id="storageOutput" class="output"></div>
+                </div>
+
+                <h3>sessionStorage</h3>
+                <div class="demo-area">
+                    <input type="text" id="sessionKey" placeholder="Key">
+                    <input type="text" id="sessionValue" placeholder="Value">
+                    <button onclick="setSessionStorage()">Set sessionStorage</button>
+                    <button onclick="getSessionStorage()">Get sessionStorage</button>
+                    <div id="sessionOutput" class="output"></div>
+                </div>
+
+                <h3>Storage Events</h3>
+                <div class="demo-area">
+                    <p style="font-size: 0.9em; color: #666; margin-bottom: 10px;">
+                        Open this page in another tab to see storage events
+                    </p>
+                    <button onclick="setupStorageEvents()">Setup Listener</button>
+                    <div id="storageEvents" class="output"></div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h2>6️⃣ Console Object</h2>
+
+                <div class="explanation">
+                    <p>
+                        The <code>console</code> object provides debugging methods.
+                        Open DevTools to see console output!
+                    </p>
+                </div>
+
+                <h3>Console Methods</h3>
+                <div class="demo-area">
+                    <button onclick="demonstrateConsole()">Run Console Methods</button>
+                    <p style="font-size: 0.9em; color: #666; margin-top: 10px;">
+                        ⚠️ Open browser DevTools (F12) to see console output
+                    </p>
+                    <div id="consoleOutput" class="output"></div>
+                </div>
+
+                <h3>Performance Timing</h3>
+                <div class="demo-area">
+                    <button onclick="demonstrateTiming()">Time Operations</button>
+                    <div id="timingOutput" class="output"></div>
+                </div>
+
+                <h3>Console Tables</h3>
+                <div class="demo-area">
+                    <button onclick="demonstrateTables()">Show Tables</button>
+                    <div id="tableOutput" class="output"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Global Object Overview -->
+        <div class="panel" style="grid-column: 1 / -1;">
+            <h2>🗺️ Global Objects Reference</h2>
+
+            <h3>Window Object Methods & Properties</h3>
+            <div class="object-tree" id="windowTree"></div>
+
+            <h3 style="margin-top: 20px;">Communication Patterns Using Global Objects</h3>
+            <div class="explanation">
+                <p><strong>1. Cross-Tab Communication:</strong></p>
+                <ul style="margin-left: 20px;">
+                    <li><code>localStorage + storage event</code> - Communicate between tabs</li>
+                    <li><code>BroadcastChannel API</code> - Modern cross-tab messaging</li>
+                    <li><code>SharedWorker</code> - Shared background process</li>
+                </ul>
+
+                <p style="margin-top: 15px;"><strong>2. Global State Management:</strong></p>
+                <ul style="margin-left: 20px;">
+                    <li><code>window.myApp = {}</code> - Global namespace</li>
+                    <li><code>window.addEventListener()</code> - Global event bus</li>
+                    <li><code>document.dispatchEvent()</code> - Document-wide events</li>
+                </ul>
+
+                <p style="margin-top: 15px;"><strong>3. Browser Communication:</strong></p>
+                <ul style="margin-left: 20px;">
+                    <li><code>window.postMessage()</code> - Window-to-window (covered in Example 1)</li>
+                    <li><code>navigator.serviceWorker</code> - Service Worker (covered in Example 5)</li>
+                    <li><code>window.opener</code> - Communicate with window that opened this one</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="nav-buttons">
+            <a href="1-events-callbacks-promises.html">← Previous: Events & Promises</a>
+            <a href="../index.html">Back to Overview</a>
+            <a href="../1-postmessage-parent.html">Next: Window postMessage →</a>
+        </div>
+    </div>
+
+    <script>
+        // Utility function
+        function addLog(outputId, message, type = 'info') {
+            const output = document.getElementById(outputId);
+            const entry = document.createElement('div');
+            entry.className = `log-entry log-${type}`;
+            entry.innerHTML = `<strong>${new Date().toLocaleTimeString()}</strong> ${message}`;
+            output.appendChild(entry);
+            output.scrollTop = output.scrollHeight;
+        }
+
+        // ==================== WINDOW OBJECT ====================
+
+        function showWindowProperties() {
+            const output = document.getElementById('windowProps');
+            output.innerHTML = '';
+
+            addLog('windowProps', `<strong>innerWidth:</strong> ${window.innerWidth}px`, 'info');
+            addLog('windowProps', `<strong>innerHeight:</strong> ${window.innerHeight}px`, 'info');
+            addLog('windowProps', `<strong>outerWidth:</strong> ${window.outerWidth}px`, 'info');
+            addLog('windowProps', `<strong>outerHeight:</strong> ${window.outerHeight}px`, 'info');
+            addLog('windowProps', `<strong>scrollX:</strong> ${window.scrollX}px`, 'info');
+            addLog('windowProps', `<strong>scrollY:</strong> ${window.scrollY}px`, 'info');
+            addLog('windowProps', `<strong>screen.width:</strong> ${window.screen.width}px`, 'success');
+            addLog('windowProps', `<strong>screen.height:</strong> ${window.screen.height}px`, 'success');
+        }
+
+        function testConfirm() {
+            const result = window.confirm('Do you want to continue?');
+            addLog('windowMethods', `Confirm result: ${result}`, result ? 'success' : 'warning');
+        }
+
+        function testPrompt() {
+            const result = window.prompt('What is your name?', 'Anonymous');
+            if (result !== null) {
+                addLog('windowMethods', `Prompt result: "${result}"`, 'success');
+            } else {
+                addLog('windowMethods', 'Prompt cancelled', 'warning');
+            }
+        }
+
+        // Window events
+        let eventListenersSetup = false;
+        if (!eventListenersSetup) {
+            window.addEventListener('resize', () => {
+                addLog('windowEvents', `Window resized: ${window.innerWidth}x${window.innerHeight}`, 'info');
+            });
+
+            window.addEventListener('scroll', () => {
+                addLog('windowEvents', `Scrolled to: ${window.scrollY}px`, 'info');
+            });
+
+            eventListenersSetup = true;
+        }
+
+        // Timers
+        let timerTimeout = null;
+        let timerInterval = null;
+        let intervalCount = 0;
+
+        function startTimer() {
+            addLog('timerOutput', 'Timer started (3 seconds)...', 'info');
+            timerTimeout = setTimeout(() => {
+                addLog('timerOutput', 'Timer completed!', 'success');
+            }, 3000);
+        }
+
+        function startInterval() {
+            if (timerInterval) {
+                addLog('timerOutput', 'Interval already running!', 'warning');
+                return;
+            }
+            intervalCount = 0;
+            addLog('timerOutput', 'Interval started (every 1s)...', 'info');
+            timerInterval = setInterval(() => {
+                intervalCount++;
+                addLog('timerOutput', `Interval tick #${intervalCount}`, 'info');
+            }, 1000);
+        }
+
+        function stopInterval() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+                addLog('timerOutput', `Interval stopped after ${intervalCount} ticks`, 'success');
+            } else {
+                addLog('timerOutput', 'No interval running', 'warning');
+            }
+        }
+
+        // ==================== DOCUMENT OBJECT ====================
+
+        function showDocumentProperties() {
+            const output = document.getElementById('docProps');
+            output.innerHTML = '';
+
+            addLog('docProps', `<strong>title:</strong> "${document.title}"`, 'info');
+            addLog('docProps', `<strong>URL:</strong> ${document.URL}`, 'info');
+            addLog('docProps', `<strong>domain:</strong> ${document.domain}`, 'info');
+            addLog('docProps', `<strong>readyState:</strong> ${document.readyState}`, 'success');
+            addLog('docProps', `<strong>characterSet:</strong> ${document.characterSet}`, 'info');
+            addLog('docProps', `<strong>body:</strong> ${document.body.tagName}`, 'info');
+            addLog('docProps', `<strong>head:</strong> ${document.head.tagName}`, 'info');
+        }
+
+        function createElement() {
+            const div = document.createElement('div');
+            div.className = 'log-entry log-success';
+            div.textContent = `Created at ${new Date().toLocaleTimeString()}`;
+            div.style.marginTop = '10px';
+
+            const container = document.getElementById('dynamicContainer');
+            container.appendChild(div);
+
+            addLog('domOutput', 'New element created and appended', 'success');
+        }
+
+        function queryElements() {
+            const buttons = document.querySelectorAll('button');
+            const panels = document.querySelectorAll('.panel');
+            const outputs = document.querySelectorAll('.output');
+
+            addLog('domOutput', `Found ${buttons.length} buttons`, 'info');
+            addLog('domOutput', `Found ${panels.length} panels`, 'info');
+            addLog('domOutput', `Found ${outputs.length} output areas`, 'success');
+        }
+
+        function modifyDOM() {
+            const container = document.getElementById('dynamicContainer');
+            if (container.children.length > 0) {
+                container.innerHTML = '';
+                addLog('domOutput', 'Cleared dynamic elements', 'warning');
+            } else {
+                addLog('domOutput', 'No elements to clear', 'info');
+            }
+        }
+
+        let docEventsSetup = false;
+        function setupDocumentEvents() {
+            if (docEventsSetup) {
+                addLog('docEvents', 'Events already setup!', 'warning');
+                return;
+            }
+
+            document.addEventListener('customDocEvent', (e) => {
+                addLog('docEvents', `Custom event received: ${e.detail.message}`, 'success');
+            });
+
+            document.addEventListener('click', (e) => {
+                if (e.target.tagName === 'BUTTON') {
+                    // Throttle click events
+                    if (!e.target.dataset.lastClick || Date.now() - e.target.dataset.lastClick > 2000) {
+                        e.target.dataset.lastClick = Date.now();
+                        addLog('docEvents', `Document caught button click: "${e.target.textContent}"`, 'info');
+                    }
+                }
+            });
+
+            docEventsSetup = true;
+            addLog('docEvents', 'Document event listeners setup', 'success');
+        }
+
+        function triggerDocEvents() {
+            const event = new CustomEvent('customDocEvent', {
+                detail: { message: 'Hello from custom event!', timestamp: Date.now() }
+            });
+            document.dispatchEvent(event);
+        }
+
+        // ==================== NAVIGATOR OBJECT ====================
+
+        function showNavigatorInfo() {
+            const output = document.getElementById('navInfo');
+            output.innerHTML = '';
+
+            addLog('navInfo', `<strong>userAgent:</strong> ${navigator.userAgent}`, 'info');
+            addLog('navInfo', `<strong>language:</strong> ${navigator.language}`, 'info');
+            addLog('navInfo', `<strong>platform:</strong> ${navigator.platform}`, 'info');
+            addLog('navInfo', `<strong>cookieEnabled:</strong> ${navigator.cookieEnabled}`, 'success');
+            addLog('navInfo', `<strong>onLine:</strong> ${navigator.onLine}`, 'success');
+            addLog('navInfo', `<strong>hardwareConcurrency:</strong> ${navigator.hardwareConcurrency} cores`, 'info');
+            addLog('navInfo', `<strong>maxTouchPoints:</strong> ${navigator.maxTouchPoints}`, 'info');
+        }
+
+        function getLocation() {
+            const output = document.getElementById('geoOutput');
+            output.innerHTML = '';
+
+            if (!navigator.geolocation) {
+                addLog('geoOutput', 'Geolocation not supported', 'error');
+                return;
+            }
+
+            addLog('geoOutput', 'Requesting location...', 'info');
+
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    addLog('geoOutput', `<strong>Latitude:</strong> ${position.coords.latitude}`, 'success');
+                    addLog('geoOutput', `<strong>Longitude:</strong> ${position.coords.longitude}`, 'success');
+                    addLog('geoOutput', `<strong>Accuracy:</strong> ${position.coords.accuracy}m`, 'info');
+                },
+                (error) => {
+                    addLog('geoOutput', `Error: ${error.message}`, 'error');
+                }
+            );
+        }
+
+        function checkOnlineStatus() {
+            const isOnline = navigator.onLine;
+            addLog('onlineOutput', `Status: ${isOnline ? 'ONLINE ✅' : 'OFFLINE ❌'}`, isOnline ? 'success' : 'error');
+        }
+
+        // Online/offline events
+        window.addEventListener('online', () => {
+            addLog('onlineOutput', 'Browser is now ONLINE', 'success');
+        });
+
+        window.addEventListener('offline', () => {
+            addLog('onlineOutput', 'Browser is now OFFLINE', 'error');
+        });
+
+        // ==================== LOCATION & HISTORY ====================
+
+        function showLocationInfo() {
+            const output = document.getElementById('locInfo');
+            output.innerHTML = '';
+
+            addLog('locInfo', `<strong>href:</strong> ${location.href}`, 'info');
+            addLog('locInfo', `<strong>protocol:</strong> ${location.protocol}`, 'info');
+            addLog('locInfo', `<strong>host:</strong> ${location.host}`, 'info');
+            addLog('locInfo', `<strong>hostname:</strong> ${location.hostname}`, 'info');
+            addLog('locInfo', `<strong>port:</strong> ${location.port || '(default)'}`, 'info');
+            addLog('locInfo', `<strong>pathname:</strong> ${location.pathname}`, 'success');
+            addLog('locInfo', `<strong>search:</strong> ${location.search || '(none)'}`, 'info');
+            addLog('locInfo', `<strong>hash:</strong> ${location.hash || '(none)'}`, 'info');
+        }
+
+        function parseURL() {
+            const url = new URL(window.location.href);
+            const output = document.getElementById('urlOutput');
+            output.innerHTML = '';
+
+            addLog('urlOutput', 'URL parsed using URL API:', 'info');
+            addLog('urlOutput', `Origin: ${url.origin}`, 'success');
+            addLog('urlOutput', `Protocol: ${url.protocol}`, 'info');
+            addLog('urlOutput', `Host: ${url.host}`, 'info');
+            addLog('urlOutput', `Pathname: ${url.pathname}`, 'info');
+        }
+
+        function modifyHash() {
+            const newHash = '#section-' + Date.now();
+            location.hash = newHash;
+            addLog('urlOutput', `Hash changed to: ${newHash}`, 'success');
+            addLog('urlOutput', 'Notice the URL changed without page reload!', 'info');
+        }
+
+        function pushState() {
+            const state = { page: Date.now(), data: 'example' };
+            const title = 'New State';
+            const url = `?state=${Date.now()}`;
+
+            history.pushState(state, title, url);
+            addLog('historyOutput', `Pushed new state to history`, 'success');
+            addLog('historyOutput', `URL: ${location.href}`, 'info');
+        }
+
+        function showHistory() {
+            addLog('historyOutput', `<strong>history.length:</strong> ${history.length}`, 'info');
+            addLog('historyOutput', `<strong>history.state:</strong> ${JSON.stringify(history.state)}`, 'success');
+        }
+
+        window.addEventListener('popstate', (event) => {
+            addLog('historyOutput', `Popstate event: ${JSON.stringify(event.state)}`, 'warning');
+        });
+
+        // ==================== STORAGE ====================
+
+        function setLocalStorage() {
+            const key = document.getElementById('storageKey').value;
+            const value = document.getElementById('storageValue').value;
+
+            if (!key) {
+                addLog('storageOutput', 'Please enter a key', 'warning');
+                return;
+            }
+
+            localStorage.setItem(key, value);
+            addLog('storageOutput', `Set localStorage["${key}"] = "${value}"`, 'success');
+        }
+
+        function getLocalStorage() {
+            const output = document.getElementById('storageOutput');
+            output.innerHTML = '';
+
+            addLog('storageOutput', `<strong>Total items:</strong> ${localStorage.length}`, 'info');
+
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                const value = localStorage.getItem(key);
+                addLog('storageOutput', `"${key}" = "${value}"`, 'success');
+            }
+        }
+
+        function clearLocalStorage() {
+            localStorage.clear();
+            addLog('storageOutput', 'localStorage cleared', 'warning');
+        }
+
+        function setSessionStorage() {
+            const key = document.getElementById('sessionKey').value;
+            const value = document.getElementById('sessionValue').value;
+
+            if (!key) {
+                addLog('sessionOutput', 'Please enter a key', 'warning');
+                return;
+            }
+
+            sessionStorage.setItem(key, value);
+            addLog('sessionOutput', `Set sessionStorage["${key}"] = "${value}"`, 'success');
+        }
+
+        function getSessionStorage() {
+            const output = document.getElementById('sessionOutput');
+            output.innerHTML = '';
+
+            addLog('sessionOutput', `<strong>Total items:</strong> ${sessionStorage.length}`, 'info');
+
+            for (let i = 0; i < sessionStorage.length; i++) {
+                const key = sessionStorage.key(i);
+                const value = sessionStorage.getItem(key);
+                addLog('sessionOutput', `"${key}" = "${value}"`, 'success');
+            }
+        }
+
+        let storageEventsSetup = false;
+        function setupStorageEvents() {
+            if (storageEventsSetup) {
+                addLog('storageEvents', 'Storage events already setup!', 'warning');
+                return;
+            }
+
+            window.addEventListener('storage', (e) => {
+                addLog('storageEvents', 'Storage changed in another tab:', 'info');
+                addLog('storageEvents', `Key: "${e.key}"`, 'info');
+                addLog('storageEvents', `Old: "${e.oldValue}"`, 'warning');
+                addLog('storageEvents', `New: "${e.newValue}"`, 'success');
+            });
+
+            storageEventsSetup = true;
+            addLog('storageEvents', 'Storage event listener setup', 'success');
+            addLog('storageEvents', 'Open this page in another tab and modify localStorage', 'info');
+        }
+
+        // ==================== CONSOLE ====================
+
+        function demonstrateConsole() {
+            const output = document.getElementById('consoleOutput');
+            output.innerHTML = '';
+
+            console.log('console.log() - Basic logging');
+            console.info('console.info() - Informational');
+            console.warn('console.warn() - Warning');
+            console.error('console.error() - Error');
+            console.debug('console.debug() - Debug info');
+
+            console.group('Grouped Logs');
+            console.log('Inside group 1');
+            console.log('Inside group 2');
+            console.groupEnd();
+
+            addLog('consoleOutput', 'Check DevTools console for output!', 'info');
+            addLog('consoleOutput', 'Executed: log, info, warn, error, debug, group', 'success');
+        }
+
+        function demonstrateTiming() {
+            const output = document.getElementById('timingOutput');
+            output.innerHTML = '';
+
+            console.time('Operation');
+            addLog('timingOutput', 'Timer started...', 'info');
+
+            // Simulate work
+            let sum = 0;
+            for (let i = 0; i < 1000000; i++) {
+                sum += i;
+            }
+
+            console.timeEnd('Operation');
+            addLog('timingOutput', 'Timer ended - check console for timing', 'success');
+            addLog('timingOutput', `Result: ${sum}`, 'info');
+        }
+
+        function demonstrateTables() {
+            const data = [
+                { name: 'Alice', age: 25, city: 'NYC' },
+                { name: 'Bob', age: 30, city: 'LA' },
+                { name: 'Charlie', age: 35, city: 'Chicago' }
+            ];
+
+            console.table(data);
+            addLog('tableOutput', 'Table logged to console!', 'success');
+            addLog('tableOutput', 'Check DevTools console to see the table', 'info');
+        }
+
+        // ==================== GLOBAL OBJECTS TREE ====================
+
+        function displayWindowTree() {
+            const tree = document.getElementById('windowTree');
+            const important = [
+                { name: 'addEventListener', type: 'method', desc: 'Add event listener' },
+                { name: 'removeEventListener', type: 'method', desc: 'Remove event listener' },
+                { name: 'setTimeout', type: 'method', desc: 'Execute after delay' },
+                { name: 'setInterval', type: 'method', desc: 'Execute repeatedly' },
+                { name: 'fetch', type: 'method', desc: 'Make HTTP requests' },
+                { name: 'postMessage', type: 'method', desc: 'Send message to window' },
+                { name: 'alert', type: 'method', desc: 'Show alert dialog' },
+                { name: 'confirm', type: 'method', desc: 'Show confirm dialog' },
+                { name: 'prompt', type: 'method', desc: 'Show prompt dialog' },
+                { name: 'innerWidth', type: 'property', desc: 'Viewport width' },
+                { name: 'innerHeight', type: 'property', desc: 'Viewport height' },
+                { name: 'scrollX', type: 'property', desc: 'Horizontal scroll position' },
+                { name: 'scrollY', type: 'property', desc: 'Vertical scroll position' },
+                { name: 'location', type: 'property', desc: 'Current URL object' },
+                { name: 'document', type: 'property', desc: 'Document object' },
+                { name: 'navigator', type: 'property', desc: 'Browser info' },
+                { name: 'history', type: 'property', desc: 'Browser history' },
+                { name: 'localStorage', type: 'property', desc: 'Persistent storage' },
+                { name: 'sessionStorage', type: 'property', desc: 'Session storage' },
+                { name: 'console', type: 'property', desc: 'Console object' }
+            ];
+
+            let html = '<span class="key">window</span> = {<div class="indent">';
+            important.forEach(item => {
+                const color = item.type === 'method' ? 'method' : 'value';
+                html += `<span class="${color}">${item.name}</span>: ${item.desc}<br>`;
+            });
+            html += '</div>}';
+
+            tree.innerHTML = html;
+        }
+
+        // Initialize
+        displayWindowTree();
+        console.log('%c🌐 Global Objects Communication Demo Ready!', 'font-size: 20px; color: #fa709a; font-weight: bold;');
+    </script>
+</body>
+</html>

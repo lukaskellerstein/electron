@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>React PostMessage Example</title>
+</head>
+<body>
+    <div id="root"></div>
+
+    <!-- Inline script to demonstrate events are received in index.html as well -->
+    <script>
+        console.log("=== index.html inline script loaded ===");
+
+        window.addEventListener("message", (ev) => {
+            console.log("New message (subscribed from index.html inline script)");
+            console.log(ev);
+        });
+
+        window.addEventListener("my-message", (ev) => {
+            console.log("New my-message (subscribed from index.html inline script)");
+            console.log(ev);
+        });
+
+        window.addEventListener("my-custom-message", (ev) => {
+            console.log("New my-custom-message (subscribed from index.html inline script)");
+            console.log(ev);
+        });
+
+        console.log("=== index.html listeners registered ===");
+    </script>
+
+    <script type="module" src="/src/main.jsx"></script>
+</body>
+</html>

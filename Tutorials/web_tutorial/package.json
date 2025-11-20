@@ -1,0 +1,21 @@
+{
+  "name": "web-api-communication-tutorial",
+  "version": "1.0.0",
+  "description": "Web API Communication Patterns Tutorial",
+  "scripts": {
+    "dev:react": "vite --config 2-react-communication/vite.config.js",
+    "build:react": "vite build --config 2-react-communication/vite.config.js",
+    "dev:react-workers": "vite --config 4-react-workers/vite.config.js",
+    "build:react-workers": "vite build --config 4-react-workers/vite.config.js",
+    "dev:pwa": "vite --config 5-service-worker/vite.config.js",
+    "build:pwa": "vite build --config 5-service-worker/vite.config.js"
+  },
+  "dependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.2.1",
+    "vite": "^5.0.12"
+  }
+}

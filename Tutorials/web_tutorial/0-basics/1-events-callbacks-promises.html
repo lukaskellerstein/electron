@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web Communication Basics</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: rgba(255,255,255,0.95);
+            margin-bottom: 30px;
+            font-size: 1.2em;
+        }
+
+        .intro {
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 10px;
+            color: white;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .intro h2 {
+            margin-bottom: 10px;
+            font-size: 1.3em;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .panel {
+            background: white;
+            border-radius: 10px;
+            padding: 24px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .panel h2 {
+            color: #4facfe;
+            margin-bottom: 15px;
+            font-size: 1.4em;
+            border-bottom: 2px solid #4facfe;
+            padding-bottom: 10px;
+        }
+
+        .panel h3 {
+            color: #333;
+            margin: 20px 0 10px 0;
+            font-size: 1.1em;
+        }
+
+        .explanation {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid #4facfe;
+        }
+
+        .explanation p {
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 8px;
+        }
+
+        .explanation code {
+            background: #e9ecef;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            color: #d63384;
+            font-size: 0.9em;
+        }
+
+        .demo-area {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        button {
+            background: #4facfe;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+
+        button:hover {
+            background: #2d9bee;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(79, 172, 254, 0.4);
+        }
+
+        button.secondary {
+            background: #6c757d;
+        }
+
+        button.secondary:hover {
+            background: #5a6268;
+        }
+
+        input[type="text"],
+        input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #4facfe;
+        }
+
+        .output {
+            background: #fff;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            padding: 15px;
+            min-height: 100px;
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+
+        .log-entry {
+            padding: 8px;
+            margin-bottom: 8px;
+            border-radius: 4px;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .log-info {
+            background: #e3f2fd;
+            border-left: 4px solid #2196F3;
+        }
+
+        .log-success {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+        }
+
+        .log-warning {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+        }
+
+        .log-error {
+            background: #f8d7da;
+            border-left: 4px solid #dc3545;
+        }
+
+        .code-block {
+            background: #282c34;
+            color: #abb2bf;
+            padding: 15px;
+            border-radius: 6px;
+            overflow-x: auto;
+            margin: 10px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+
+        .code-block .keyword {
+            color: #c678dd;
+        }
+
+        .code-block .function {
+            color: #61afef;
+        }
+
+        .code-block .string {
+            color: #98c379;
+        }
+
+        .code-block .comment {
+            color: #5c6370;
+            font-style: italic;
+        }
+
+        .highlight {
+            background: #fff3cd;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-weight: 600;
+        }
+
+        .timer-display {
+            font-size: 2em;
+            text-align: center;
+            padding: 20px;
+            background: #e3f2fd;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-weight: 700;
+            color: #2196F3;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .status-idle {
+            background: #e0e0e0;
+            color: #666;
+        }
+
+        .status-loading {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: #e0e0e0;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%);
+            transition: width 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        .nav-buttons {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 10px;
+        }
+
+        .nav-buttons a {
+            display: inline-block;
+            background: white;
+            color: #4facfe;
+            padding: 12px 30px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 600;
+            margin: 0 10px;
+            transition: all 0.3s;
+        }
+
+        .nav-buttons a:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎓 Web Communication Basics</h1>
+        <p class="subtitle">Understanding the fundamentals before advanced patterns</p>
+
+        <div class="intro">
+            <h2>📚 What You'll Learn</h2>
+            <p>
+                Before diving into advanced communication patterns like postMessage, Web Workers, and Service Workers,
+                it's essential to understand the basic building blocks of web communication:
+            </p>
+            <ul style="margin-left: 20px; margin-top: 10px;">
+                <li><strong>Event Listeners</strong> - The foundation of user interaction</li>
+                <li><strong>Callbacks</strong> - Functions as first-class citizens</li>
+                <li><strong>Promises</strong> - Handling asynchronous operations</li>
+                <li><strong>Async/Await</strong> - Modern asynchronous syntax</li>
+                <li><strong>Custom Events</strong> - Creating your own event system</li>
+                <li><strong>DOM Communication</strong> - Elements talking to each other</li>
+            </ul>
+        </div>
+
+        <!-- Event Listeners -->
+        <div class="grid">
+            <div class="panel">
+                <h2>1️⃣ Event Listeners</h2>
+
+                <div class="explanation">
+                    <p>
+                        <strong>Event Listeners</strong> are the most basic form of communication in web applications.
+                        They allow you to respond to user actions like clicks, input, and keyboard events.
+                    </p>
+                    <p>
+                        Syntax: <code>element.addEventListener(event, callback)</code>
+                    </p>
+                </div>
+
+                <h3>Click Events</h3>
+                <div class="demo-area">
+                    <button id="clickBtn">Click Me!</button>
+                    <button class="secondary" onclick="clearOutput('clickOutput')">Clear</button>
+                    <div id="clickOutput" class="output"></div>
+                </div>
+
+                <h3>Input Events</h3>
+                <div class="demo-area">
+                    <input type="text" id="inputField" placeholder="Type something...">
+                    <div id="inputOutput" class="output"></div>
+                </div>
+
+                <h3>Keyboard Events</h3>
+                <div class="demo-area">
+                    <input type="text" id="keyField" placeholder="Press any key...">
+                    <div id="keyOutput" class="output"></div>
+                </div>
+            </div>
+
+            <!-- Callbacks -->
+            <div class="panel">
+                <h2>2️⃣ Callback Functions</h2>
+
+                <div class="explanation">
+                    <p>
+                        <strong>Callbacks</strong> are functions passed as arguments to other functions.
+                        They're executed after the parent function completes its task.
+                    </p>
+                    <p>
+                        This is the foundation of asynchronous programming in JavaScript.
+                    </p>
+                </div>
+
+                <h3>Basic Callback</h3>
+                <div class="demo-area">
+                    <button onclick="demonstrateBasicCallback()">Run Basic Callback</button>
+                    <div id="callbackOutput" class="output"></div>
+                </div>
+
+                <h3>Callback with Data</h3>
+                <div class="demo-area">
+                    <input type="number" id="numberInput" placeholder="Enter a number" value="5">
+                    <button onclick="processNumber()">Process Number</button>
+                    <div id="numberOutput" class="output"></div>
+                </div>
+
+                <h3>Nested Callbacks (Callback Hell)</h3>
+                <div class="demo-area">
+                    <button onclick="demonstrateCallbackHell()">Show Callback Hell</button>
+                    <div id="hellOutput" class="output"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Promises -->
+        <div class="grid">
+            <div class="panel">
+                <h2>3️⃣ Promises</h2>
+
+                <div class="explanation">
+                    <p>
+                        <strong>Promises</strong> represent a value that may be available now, in the future, or never.
+                        They solve the "callback hell" problem with cleaner syntax.
+                    </p>
+                    <p>
+                        States: <code>pending</code> → <code>fulfilled</code> or <code>rejected</code>
+                    </p>
+                </div>
+
+                <h3>Basic Promise</h3>
+                <div class="demo-area">
+                    <button onclick="demonstrateBasicPromise()">Run Promise</button>
+                    <span id="promiseStatus" class="status-indicator status-idle">Idle</span>
+                    <div id="promiseOutput" class="output"></div>
+                </div>
+
+                <h3>Promise Chaining</h3>
+                <div class="demo-area">
+                    <button onclick="demonstratePromiseChain()">Chain Promises</button>
+                    <div id="chainOutput" class="output"></div>
+                </div>
+
+                <h3>Promise.all (Parallel)</h3>
+                <div class="demo-area">
+                    <button onclick="demonstratePromiseAll()">Run All Promises</button>
+                    <div class="progress-bar">
+                        <div id="allProgress" class="progress-fill" style="width: 0%">0%</div>
+                    </div>
+                    <div id="allOutput" class="output"></div>
+                </div>
+            </div>
+
+            <!-- Async/Await -->
+            <div class="panel">
+                <h2>4️⃣ Async/Await</h2>
+
+                <div class="explanation">
+                    <p>
+                        <strong>Async/Await</strong> is syntactic sugar over Promises, making asynchronous code
+                        look and behave more like synchronous code.
+                    </p>
+                    <p>
+                        Keywords: <code>async function</code> and <code>await promise</code>
+                    </p>
+                </div>
+
+                <h3>Basic Async Function</h3>
+                <div class="demo-area">
+                    <button onclick="demonstrateBasicAsync()">Run Async Function</button>
+                    <span id="asyncStatus" class="status-indicator status-idle">Idle</span>
+                    <div id="asyncOutput" class="output"></div>
+                </div>
+
+                <h3>Sequential vs Parallel</h3>
+                <div class="demo-area">
+                    <button onclick="demonstrateSequential()">Sequential (Slow)</button>
+                    <button onclick="demonstrateParallel()">Parallel (Fast)</button>
+                    <div class="timer-display" id="timerDisplay">0ms</div>
+                    <div id="compareOutput" class="output"></div>
+                </div>
+
+                <h3>Error Handling</h3>
+                <div class="demo-area">
+                    <button onclick="demonstrateAsyncError()">Trigger Error</button>
+                    <div id="errorOutput" class="output"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Custom Events & DOM Communication -->
+        <div class="grid">
+            <div class="panel">
+                <h2>5️⃣ Custom Events</h2>
+
+                <div class="explanation">
+                    <p>
+                        <strong>Custom Events</strong> allow you to create your own event types beyond
+                        standard DOM events like click and input.
+                    </p>
+                    <p>
+                        Use: <code>new CustomEvent()</code> and <code>dispatchEvent()</code>
+                    </p>
+                </div>
+
+                <h3>Dispatch Custom Event</h3>
+                <div class="demo-area">
+                    <input type="text" id="customMessage" placeholder="Enter message">
+                    <button onclick="dispatchCustomEvent()">Dispatch Event</button>
+                    <div id="customOutput" class="output"></div>
+                </div>
+
+                <h3>Event with Data</h3>
+                <div class="demo-area">
+                    <button onclick="dispatchDataEvent()">Send User Data</button>
+                    <div id="dataOutput" class="output"></div>
+                </div>
+
+                <h3>Multiple Listeners</h3>
+                <div class="demo-area">
+                    <button onclick="setupMultipleListeners()">Setup Listeners</button>
+                    <button onclick="triggerMultipleListeners()">Trigger All</button>
+                    <div id="multiOutput" class="output"></div>
+                </div>
+            </div>
+
+            <!-- DOM Communication -->
+            <div class="panel">
+                <h2>6️⃣ DOM Communication</h2>
+
+                <div class="explanation">
+                    <p>
+                        <strong>DOM Communication</strong> is how different parts of your UI talk to each other.
+                        This includes parent-child relationships and sibling communication.
+                    </p>
+                </div>
+
+                <h3>Parent → Child</h3>
+                <div class="demo-area">
+                    <div id="parentDiv" style="padding: 15px; background: #e3f2fd; border-radius: 6px;">
+                        <strong>Parent Element</strong>
+                        <button onclick="parentToChild()">Send to Child</button>
+                        <div id="childDiv" style="margin-top: 10px; padding: 10px; background: #fff; border-radius: 4px;">
+                            <em>Child Element</em>
+                            <div id="childMessage"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <h3>Child → Parent (Event Bubbling)</h3>
+                <div class="demo-area">
+                    <div id="bubbleParent" style="padding: 15px; background: #d4edda; border-radius: 6px;">
+                        <strong>Parent (listening)</strong>
+                        <div id="bubbleChild" style="margin-top: 10px; padding: 10px; background: #fff; border-radius: 4px;">
+                            <button onclick="childToParent()">Child Button</button>
+                        </div>
+                    </div>
+                    <div id="bubbleOutput" class="output"></div>
+                </div>
+
+                <h3>Sibling Communication</h3>
+                <div class="demo-area">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                        <div id="sibling1" style="padding: 15px; background: #fff3cd; border-radius: 6px;">
+                            <strong>Sibling 1</strong>
+                            <button onclick="sibling1ToSibling2()">Send to Sibling 2</button>
+                            <div id="sibling1Message"></div>
+                        </div>
+                        <div id="sibling2" style="padding: 15px; background: #f8d7da; border-radius: 6px;">
+                            <strong>Sibling 2</strong>
+                            <button onclick="sibling2ToSibling1()">Send to Sibling 1</button>
+                            <div id="sibling2Message"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Code Examples -->
+        <div class="panel" style="grid-column: 1 / -1;">
+            <h2>💻 Code Examples</h2>
+
+            <h3>1. Event Listener Example</h3>
+            <div class="code-block">
+<span class="comment">// Basic event listener</span>
+<span class="keyword">const</span> button = document.<span class="function">getElementById</span>(<span class="string">'myButton'</span>);
+button.<span class="function">addEventListener</span>(<span class="string">'click'</span>, <span class="keyword">function</span>(event) {
+    console.<span class="function">log</span>(<span class="string">'Button clicked!'</span>, event);
+});
+            </div>
+
+            <h3>2. Callback Example</h3>
+            <div class="code-block">
+<span class="comment">// Function that accepts a callback</span>
+<span class="keyword">function</span> <span class="function">fetchData</span>(callback) {
+    <span class="function">setTimeout</span>(() => {
+        <span class="keyword">const</span> data = { name: <span class="string">'John'</span>, age: 30 };
+        <span class="function">callback</span>(data);
+    }, 1000);
+}
+
+<span class="comment">// Using the callback</span>
+<span class="function">fetchData</span>(<span class="keyword">function</span>(result) {
+    console.<span class="function">log</span>(<span class="string">'Received:'</span>, result);
+});
+            </div>
+
+            <h3>3. Promise Example</h3>
+            <div class="code-block">
+<span class="comment">// Creating a promise</span>
+<span class="keyword">const</span> myPromise = <span class="keyword">new</span> <span class="function">Promise</span>((resolve, reject) => {
+    <span class="function">setTimeout</span>(() => {
+        <span class="keyword">const</span> success = <span class="keyword">true</span>;
+        <span class="keyword">if</span> (success) {
+            <span class="function">resolve</span>(<span class="string">'Success!'</span>);
+        } <span class="keyword">else</span> {
+            <span class="function">reject</span>(<span class="string">'Error!'</span>);
+        }
+    }, 1000);
+});
+
+<span class="comment">// Using the promise</span>
+myPromise
+    .<span class="function">then</span>(result => console.<span class="function">log</span>(result))
+    .<span class="function">catch</span>(error => console.<span class="function">error</span>(error));
+            </div>
+
+            <h3>4. Async/Await Example</h3>
+            <div class="code-block">
+<span class="comment">// Async function</span>
+<span class="keyword">async function</span> <span class="function">fetchUserData</span>() {
+    <span class="keyword">try</span> {
+        <span class="keyword">const</span> response = <span class="keyword">await</span> <span class="function">fetch</span>(<span class="string">'/api/user'</span>);
+        <span class="keyword">const</span> data = <span class="keyword">await</span> response.<span class="function">json</span>();
+        console.<span class="function">log</span>(data);
+    } <span class="keyword">catch</span> (error) {
+        console.<span class="function">error</span>(<span class="string">'Error:'</span>, error);
+    }
+}
+
+<span class="function">fetchUserData</span>();
+            </div>
+
+            <h3>5. Custom Event Example</h3>
+            <div class="code-block">
+<span class="comment">// Create custom event</span>
+<span class="keyword">const</span> event = <span class="keyword">new</span> <span class="function">CustomEvent</span>(<span class="string">'userLoggedIn'</span>, {
+    detail: { username: <span class="string">'john_doe'</span>, timestamp: Date.<span class="function">now</span>() }
+});
+
+<span class="comment">// Listen for custom event</span>
+document.<span class="function">addEventListener</span>(<span class="string">'userLoggedIn'</span>, (e) => {
+    console.<span class="function">log</span>(<span class="string">'User logged in:'</span>, e.detail);
+});
+
+<span class="comment">// Dispatch custom event</span>
+document.<span class="function">dispatchEvent</span>(event);
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="nav-buttons">
+            <a href="index.html">← Back to Overview</a>
+            <a href="1-postmessage-parent.html">Next: Window postMessage →</a>
+        </div>
+    </div>
+
+    <script>
+        // Utility function to add log entries
+        function addLog(outputId, message, type = 'info') {
+            const output = document.getElementById(outputId);
+            const entry = document.createElement('div');
+            entry.className = `log-entry log-${type}`;
+            entry.innerHTML = `<strong>${new Date().toLocaleTimeString()}</strong> ${message}`;
+            output.appendChild(entry);
+            output.scrollTop = output.scrollHeight;
+        }
+
+        function clearOutput(outputId) {
+            document.getElementById(outputId).innerHTML = '';
+        }
+
+        // ==================== EVENT LISTENERS ====================
+
+        // Click Events
+        document.getElementById('clickBtn').addEventListener('click', function(event) {
+            const clickCount = parseInt(this.dataset.count || 0) + 1;
+            this.dataset.count = clickCount;
+            addLog('clickOutput', `Button clicked ${clickCount} time(s)!`, 'success');
+        });
+
+        // Input Events
+        document.getElementById('inputField').addEventListener('input', function(event) {
+            const value = event.target.value;
+            addLog('inputOutput', `Input changed: "${value}" (${value.length} characters)`, 'info');
+        });
+
+        // Keyboard Events
+        document.getElementById('keyField').addEventListener('keydown', function(event) {
+            addLog('keyOutput',
+                `Key: <code>${event.key}</code> | Code: <code>${event.code}</code> | Ctrl: ${event.ctrlKey}`,
+                'info'
+            );
+        });
+
+        // ==================== CALLBACKS ====================
+
+        function demonstrateBasicCallback() {
+            clearOutput('callbackOutput');
+            addLog('callbackOutput', 'Starting callback demo...', 'info');
+
+            function greet(name, callback) {
+                addLog('callbackOutput', `Greeting ${name}...`, 'info');
+                setTimeout(() => {
+                    callback(`Hello, ${name}!`);
+                }, 1000);
+            }
+
+            greet('World', function(message) {
+                addLog('callbackOutput', `Callback executed: ${message}`, 'success');
+            });
+        }
+
+        function processNumber() {
+            const num = parseInt(document.getElementById('numberInput').value) || 0;
+            clearOutput('numberOutput');
+            addLog('numberOutput', `Processing number: ${num}`, 'info');
+
+            function calculate(number, callback) {
+                setTimeout(() => {
+                    const result = {
+                        original: number,
+                        doubled: number * 2,
+                        squared: number * number,
+                        cubed: number * number * number
+                    };
+                    callback(result);
+                }, 500);
+            }
+
+            calculate(num, function(result) {
+                addLog('numberOutput', `Original: ${result.original}`, 'info');
+                addLog('numberOutput', `Doubled: ${result.doubled}`, 'success');
+                addLog('numberOutput', `Squared: ${result.squared}`, 'success');
+                addLog('numberOutput', `Cubed: ${result.cubed}`, 'success');
+            });
+        }
+
+        function demonstrateCallbackHell() {
+            clearOutput('hellOutput');
+            addLog('hellOutput', 'Starting nested callbacks...', 'warning');
+
+            setTimeout(() => {
+                addLog('hellOutput', 'Step 1 complete', 'info');
+                setTimeout(() => {
+                    addLog('hellOutput', 'Step 2 complete', 'info');
+                    setTimeout(() => {
+                        addLog('hellOutput', 'Step 3 complete', 'info');
+                        setTimeout(() => {
+                            addLog('hellOutput', 'All steps complete! (This is callback hell 😱)', 'warning');
+                        }, 500);
+                    }, 500);
+                }, 500);
+            }, 500);
+        }
+
+        // ==================== PROMISES ====================
+
+        function demonstrateBasicPromise() {
+            clearOutput('promiseOutput');
+            const status = document.getElementById('promiseStatus');
+            status.className = 'status-indicator status-loading';
+            status.textContent = 'Loading...';
+
+            const promise = new Promise((resolve, reject) => {
+                addLog('promiseOutput', 'Promise created (pending state)', 'info');
+
+                setTimeout(() => {
+                    const success = Math.random() > 0.3; // 70% success rate
+                    if (success) {
+                        resolve('Promise resolved successfully! ✅');
+                    } else {
+                        reject('Promise rejected! ❌');
+                    }
+                }, 1500);
+            });
+
+            promise
+                .then(result => {
+                    addLog('promiseOutput', result, 'success');
+                    status.className = 'status-indicator status-success';
+                    status.textContent = 'Success';
+                })
+                .catch(error => {
+                    addLog('promiseOutput', error, 'error');
+                    status.className = 'status-indicator status-error';
+                    status.textContent = 'Error';
+                });
+        }
+
+        function demonstratePromiseChain() {
+            clearOutput('chainOutput');
+            addLog('chainOutput', 'Starting promise chain...', 'info');
+
+            Promise.resolve(1)
+                .then(value => {
+                    addLog('chainOutput', `Step 1: ${value} → ${value + 1}`, 'info');
+                    return value + 1;
+                })
+                .then(value => {
+                    addLog('chainOutput', `Step 2: ${value} → ${value * 2}`, 'info');
+                    return value * 2;
+                })
+                .then(value => {
+                    addLog('chainOutput', `Step 3: ${value} → ${value * value}`, 'info');
+                    return value * value;
+                })
+                .then(finalValue => {
+                    addLog('chainOutput', `Final result: ${finalValue}`, 'success');
+                });
+        }
+
+        function demonstratePromiseAll() {
+            clearOutput('allOutput');
+            const progressBar = document.getElementById('allProgress');
+            progressBar.style.width = '0%';
+            progressBar.textContent = '0%';
+
+            addLog('allOutput', 'Starting 3 promises in parallel...', 'info');
+
+            const promise1 = new Promise(resolve => {
+                setTimeout(() => {
+                    addLog('allOutput', 'Promise 1 completed', 'success');
+                    resolve('Result 1');
+                }, 1000);
+            });
+
+            const promise2 = new Promise(resolve => {
+                setTimeout(() => {
+                    addLog('allOutput', 'Promise 2 completed', 'success');
+                    resolve('Result 2');
+                }, 1500);
+            });
+
+            const promise3 = new Promise(resolve => {
+                setTimeout(() => {
+                    addLog('allOutput', 'Promise 3 completed', 'success');
+                    resolve('Result 3');
+                }, 2000);
+            });
+
+            // Simulate progress
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += 5;
+                progressBar.style.width = progress + '%';
+                progressBar.textContent = progress + '%';
+                if (progress >= 100) clearInterval(interval);
+            }, 100);
+
+            Promise.all([promise1, promise2, promise3])
+                .then(results => {
+                    progressBar.style.width = '100%';
+                    progressBar.textContent = '100%';
+                    addLog('allOutput', `All promises complete! Results: ${results.join(', ')}`, 'success');
+                });
+        }
+
+        // ==================== ASYNC/AWAIT ====================
+
+        async function demonstrateBasicAsync() {
+            clearOutput('asyncOutput');
+            const status = document.getElementById('asyncStatus');
+            status.className = 'status-indicator status-loading';
+            status.textContent = 'Loading...';
+
+            addLog('asyncOutput', 'Async function started...', 'info');
+
+            function delay(ms) {
+                return new Promise(resolve => setTimeout(resolve, ms));
+            }
+
+            await delay(1000);
+            addLog('asyncOutput', 'Waited 1 second...', 'info');
+
+            await delay(1000);
+            addLog('asyncOutput', 'Waited another second...', 'info');
+
+            status.className = 'status-indicator status-success';
+            status.textContent = 'Complete';
+            addLog('asyncOutput', 'Async function complete!', 'success');
+        }
+
+        async function demonstrateSequential() {
+            clearOutput('compareOutput');
+            const timer = document.getElementById('timerDisplay');
+
+            addLog('compareOutput', 'Running tasks SEQUENTIALLY (one after another)...', 'warning');
+
+            const startTime = Date.now();
+
+            function task(name, duration) {
+                return new Promise(resolve => {
+                    setTimeout(() => {
+                        addLog('compareOutput', `${name} completed (${duration}ms)`, 'info');
+                        resolve(name);
+                    }, duration);
+                });
+            }
+
+            // Sequential: wait for each task
+            await task('Task 1', 1000);
+            await task('Task 2', 1000);
+            await task('Task 3', 1000);
+
+            const elapsed = Date.now() - startTime;
+            timer.textContent = elapsed + 'ms';
+            addLog('compareOutput', `Total time: ${elapsed}ms (slow because sequential)`, 'warning');
+        }
+
+        async function demonstrateParallel() {
+            clearOutput('compareOutput');
+            const timer = document.getElementById('timerDisplay');
+
+            addLog('compareOutput', 'Running tasks IN PARALLEL (all at once)...', 'success');
+
+            const startTime = Date.now();
+
+            function task(name, duration) {
+                return new Promise(resolve => {
+                    setTimeout(() => {
+                        addLog('compareOutput', `${name} completed (${duration}ms)`, 'info');
+                        resolve(name);
+                    }, duration);
+                });
+            }
+
+            // Parallel: start all tasks at once
+            await Promise.all([
+                task('Task 1', 1000),
+                task('Task 2', 1000),
+                task('Task 3', 1000)
+            ]);
+
+            const elapsed = Date.now() - startTime;
+            timer.textContent = elapsed + 'ms';
+            addLog('compareOutput', `Total time: ${elapsed}ms (fast because parallel!)`, 'success');
+        }
+
+        async function demonstrateAsyncError() {
+            clearOutput('errorOutput');
+            addLog('errorOutput', 'Attempting async operation...', 'info');
+
+            try {
+                await new Promise((resolve, reject) => {
+                    setTimeout(() => {
+                        reject(new Error('Something went wrong!'));
+                    }, 1000);
+                });
+            } catch (error) {
+                addLog('errorOutput', `Caught error: ${error.message}`, 'error');
+                addLog('errorOutput', 'Error handled gracefully with try/catch', 'success');
+            }
+        }
+
+        // ==================== CUSTOM EVENTS ====================
+
+        // Setup listener for custom events
+        document.addEventListener('myCustomEvent', function(event) {
+            addLog('customOutput', `Custom event received! Data: ${event.detail.message}`, 'success');
+        });
+
+        function dispatchCustomEvent() {
+            const message = document.getElementById('customMessage').value || 'Hello from custom event!';
+
+            const event = new CustomEvent('myCustomEvent', {
+                detail: { message: message }
+            });
+
+            addLog('customOutput', `Dispatching custom event...`, 'info');
+            document.dispatchEvent(event);
+        }
+
+        function dispatchDataEvent() {
+            const event = new CustomEvent('userData', {
+                detail: {
+                    username: 'john_doe',
+                    email: 'john@example.com',
+                    timestamp: Date.now()
+                }
+            });
+
+            document.addEventListener('userData', function(e) {
+                addLog('dataOutput', `User: ${e.detail.username}`, 'info');
+                addLog('dataOutput', `Email: ${e.detail.email}`, 'info');
+                addLog('dataOutput', `Time: ${new Date(e.detail.timestamp).toLocaleString()}`, 'success');
+            }, { once: true });
+
+            document.dispatchEvent(event);
+        }
+
+        let listenersSetup = false;
+        function setupMultipleListeners() {
+            if (listenersSetup) {
+                addLog('multiOutput', 'Listeners already setup!', 'warning');
+                return;
+            }
+
+            document.addEventListener('multiEvent', () => {
+                addLog('multiOutput', 'Listener 1 triggered', 'info');
+            });
+
+            document.addEventListener('multiEvent', () => {
+                addLog('multiOutput', 'Listener 2 triggered', 'info');
+            });
+
+            document.addEventListener('multiEvent', () => {
+                addLog('multiOutput', 'Listener 3 triggered', 'info');
+            });
+
+            listenersSetup = true;
+            addLog('multiOutput', '3 listeners setup successfully!', 'success');
+        }
+
+        function triggerMultipleListeners() {
+            if (!listenersSetup) {
+                addLog('multiOutput', 'Setup listeners first!', 'error');
+                return;
+            }
+
+            const event = new CustomEvent('multiEvent');
+            document.dispatchEvent(event);
+        }
+
+        // ==================== DOM COMMUNICATION ====================
+
+        function parentToChild() {
+            const childDiv = document.getElementById('childMessage');
+            const message = `Message from parent at ${new Date().toLocaleTimeString()}`;
+            childDiv.innerHTML = `<div class="log-entry log-success">${message}</div>`;
+        }
+
+        // Setup event bubbling listener
+        document.getElementById('bubbleParent').addEventListener('click', function(event) {
+            if (event.target.tagName === 'BUTTON') {
+                addLog('bubbleOutput', 'Parent caught event from child button (event bubbling)', 'success');
+            }
+        });
+
+        function childToParent() {
+            addLog('bubbleOutput', 'Child button clicked - event bubbles up to parent', 'info');
+        }
+
+        function sibling1ToSibling2() {
+            const message = `Hello from Sibling 1! (${new Date().toLocaleTimeString()})`;
+            document.getElementById('sibling2Message').innerHTML =
+                `<div class="log-entry log-success" style="margin-top: 10px;">${message}</div>`;
+        }
+
+        function sibling2ToSibling1() {
+            const message = `Hello from Sibling 2! (${new Date().toLocaleTimeString()})`;
+            document.getElementById('sibling1Message').innerHTML =
+                `<div class="log-entry log-success" style="margin-top: 10px;">${message}</div>`;
+        }
+
+        // Initial message
+        console.log('%c🎓 Web Communication Basics Demo Ready!', 'font-size: 20px; color: #4facfe; font-weight: bold;');
+        console.log('Explore each section to learn the fundamentals of web communication.');
+    </script>
+</body>
+</html>

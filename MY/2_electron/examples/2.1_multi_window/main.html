@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Multi-Window Communication - Main Window</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🪟 Multi-Window Communication</h1>
+      <p class="subtitle">Main Window - Control Center</p>
+      <div class="window-info">
+        <span id="windowId" class="badge">Loading...</span>
+      </div>
+    </header>
+
+    <div class="grid-2col">
+      <!-- Window Management -->
+      <section class="card">
+        <h2>🎛️ Window Management</h2>
+        <div class="button-group">
+          <button onclick="createChildWindow()" class="btn-primary">Create Child Window</button>
+          <button onclick="refreshWindowList()" class="btn-secondary">Refresh Window List</button>
+        </div>
+
+        <h3>Active Windows</h3>
+        <div id="windowList" class="window-list">
+          <div class="empty-state">No other windows yet</div>
+        </div>
+      </section>
+
+      <!-- Message Composer -->
+      <section class="card">
+        <h2>✉️ Send Message</h2>
+
+        <div class="form-group">
+          <label for="messageTarget">Target Window:</label>
+          <select id="messageTarget" class="input">
+            <option value="">-- Select Target Window --</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="messageType">Message Type:</label>
+          <select id="messageType" class="input">
+            <option value="text">Text Message</option>
+            <option value="data">Data Object</option>
+            <option value="command">Command</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="messageContent">Message Content:</label>
+          <textarea id="messageContent" class="input" rows="4" placeholder="Enter your message..."></textarea>
+        </div>
+
+        <div class="button-group">
+          <button onclick="sendMessage()" class="btn-primary">Send to Selected Window</button>
+          <button onclick="broadcastMessage()" class="btn-accent">Broadcast to All Windows</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Message Log -->
+    <section class="card">
+      <h2>📊 Message Log</h2>
+      <div class="log-controls">
+        <button onclick="clearLog()" class="btn-secondary">Clear Log</button>
+        <span class="stat-inline">Total Messages: <strong id="messageCount">0</strong></span>
+      </div>
+      <div id="messageLog" class="message-log">
+        <div class="empty-state">No messages yet</div>
+      </div>
+    </section>
+
+    <!-- Statistics -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-value" id="sentCount">0</div>
+        <div class="stat-label">Messages Sent</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="receivedCount">0</div>
+        <div class="stat-label">Messages Received</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="broadcastCount">0</div>
+        <div class="stat-label">Broadcasts Sent</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="windowCount">1</div>
+        <div class="stat-label">Active Windows</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="main-renderer.js"></script>
+</body>
+</html>

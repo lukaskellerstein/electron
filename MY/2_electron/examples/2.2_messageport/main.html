@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Example 2.2: MessagePort Direct Communication</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>⚡ MessagePort Direct Communication</h1>
+      <p class="subtitle">High-performance direct renderer-to-renderer messaging</p>
+      <div class="window-info">
+        <span id="windowId" class="badge">Loading...</span>
+      </div>
+    </header>
+
+    <div class="grid-2col">
+      <!-- Connection Management -->
+      <section class="card">
+        <h2>🔌 Connection Management</h2>
+
+        <div class="button-group">
+          <button onclick="createChildWindow()" class="btn-primary">Create Child Window</button>
+          <button onclick="refreshWindowList()" class="btn-secondary">Refresh Windows</button>
+        </div>
+
+        <h3>Available Windows</h3>
+        <div id="windowList" class="window-list">
+          <div class="empty-state">No other windows yet</div>
+        </div>
+
+        <h3>Active MessagePort Connections</h3>
+        <div id="connectionsList" class="connection-list">
+          <div class="empty-state">No direct connections established</div>
+        </div>
+      </section>
+
+      <!-- Performance Test -->
+      <section class="card">
+        <h2>🚀 Performance Comparison</h2>
+
+        <div class="form-group">
+          <label for="targetWindow">Target Window:</label>
+          <select id="targetWindow" class="input">
+            <option value="">-- Select Window --</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="messageCount">Number of Messages:</label>
+          <input type="number" id="messageCount" class="input" value="1000" min="10" max="10000">
+        </div>
+
+        <div class="button-group">
+          <button onclick="testMessagePort()" class="btn-primary">Test MessagePort (Direct)</button>
+          <button onclick="testRelay()" class="btn-accent">Test Relay (via Main)</button>
+        </div>
+
+        <div id="performanceResults" class="performance-results">
+          <!-- Results will be displayed here -->
+        </div>
+      </section>
+    </div>
+
+    <!-- Real-time Messaging -->
+    <section class="card">
+      <h2>💬 Real-time Messaging</h2>
+
+      <div class="form-group">
+        <label for="messageContent">Message:</label>
+        <textarea id="messageContent" class="input" rows="3" placeholder="Enter message..."></textarea>
+      </div>
+
+      <div class="button-group">
+        <button onclick="sendViaMessagePort()" class="btn-primary">Send via MessagePort</button>
+        <button onclick="sendViaRelay()" class="btn-secondary">Send via Relay</button>
+      </div>
+
+      <div id="messageLog" class="message-log">
+        <div class="empty-state">No messages yet</div>
+      </div>
+    </section>
+
+    <!-- Statistics -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-value" id="directMessages">0</div>
+        <div class="stat-label">Direct Messages</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="relayMessages">0</div>
+        <div class="stat-label">Relay Messages</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="activeConnections">0</div>
+        <div class="stat-label">Active Connections</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="avgLatency">0ms</div>
+        <div class="stat-label">Avg Latency</div>
+      </div>
+    </div>
+
+    <!-- Information -->
+    <section class="card info-card">
+      <h2>ℹ️ MessagePort vs Relay</h2>
+      <div class="patterns-grid">
+        <div class="pattern-box">
+          <h3>MessagePort (Direct)</h3>
+          <p><strong>How it works:</strong></p>
+          <p>Main process creates MessageChannel and sends one port to each renderer. After setup, renderers communicate directly without Main involvement.</p>
+          <p><strong>Benefits:</strong></p>
+          <ul>
+            <li>Higher performance (no Main bottleneck)</li>
+            <li>Lower latency</li>
+            <li>Better for high-frequency messages</li>
+            <li>Direct peer-to-peer communication</li>
+          </ul>
+        </div>
+        <div class="pattern-box">
+          <h3>Relay (via Main)</h3>
+          <p><strong>How it works:</strong></p>
+          <p>Every message goes: Renderer → Main → Renderer. Main process acts as message broker for all communication.</p>
+          <p><strong>Benefits:</strong></p>
+          <ul>
+            <li>Simpler to understand</li>
+            <li>Main can validate/log messages</li>
+            <li>Easier to broadcast to multiple windows</li>
+            <li>Better for occasional messages</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="main-renderer.js"></script>
+</body>
+</html>

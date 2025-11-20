@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>iframe Window</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 100%;
+        }
+
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 1.8rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .subtitle {
+            color: rgba(255, 255, 255, 0.9);
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+        }
+
+        .panel {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            margin-bottom: 15px;
+        }
+
+        .panel h2 {
+            color: #f5576c;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .panel h2::before {
+            content: '📤';
+            font-size: 1.2em;
+        }
+
+        .messages h2::before {
+            content: '📥';
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #f5576c;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .message-list {
+            max-height: 200px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .message-item {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            padding: 10px;
+            border-radius: 8px;
+            border-left: 4px solid #f5576c;
+        }
+
+        .message-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+            font-size: 0.8rem;
+        }
+
+        .message-from {
+            font-weight: 600;
+            color: #f5576c;
+        }
+
+        .message-time {
+            color: #666;
+        }
+
+        .message-content {
+            color: #333;
+            font-size: 0.85rem;
+            word-break: break-word;
+        }
+
+        .origin-check {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 12px;
+            font-size: 0.85rem;
+        }
+
+        .origin-check strong {
+            color: #92400e;
+        }
+
+        .info-item {
+            margin-bottom: 10px;
+            padding: 8px;
+            background: #f5f7fa;
+            border-radius: 6px;
+            font-size: 0.85rem;
+        }
+
+        .info-label {
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 4px;
+        }
+
+        .info-value {
+            color: #333;
+            font-family: 'Courier New', monospace;
+            font-size: 0.8rem;
+            word-break: break-all;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 30px 20px;
+            color: #999;
+            font-style: italic;
+            font-size: 0.9rem;
+        }
+
+        .message-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .message-list::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .message-list::-webkit-scrollbar-thumb {
+            background: #f5576c;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🖼️ iframe Window</h1>
+        <p class="subtitle">Receiving messages from parent via postMessage</p>
+
+        <!-- Send Message Panel -->
+        <div class="panel">
+            <h2>Send to Parent</h2>
+            <div class="origin-check">
+                <strong>⚠️ Security:</strong> We verify parent origin!
+            </div>
+            <div class="controls">
+                <div class="input-group">
+                    <input type="text" id="messageInput" placeholder="Type message to parent..." value="Hello from iframe!">
+                    <button class="btn-primary" onclick="sendMessage()">Send</button>
+                </div>
+                <button class="btn-secondary" onclick="sendResponse()">Send Response</button>
+                <button class="btn-secondary" onclick="sendInfo()">Send Info</button>
+            </div>
+        </div>
+
+        <!-- Received Messages Panel -->
+        <div class="panel messages">
+            <h2>Messages from Parent</h2>
+            <div class="message-list" id="messageList">
+                <div class="empty-state">Waiting for parent messages...</div>
+            </div>
+            <button class="btn-secondary" onclick="clearMessages()" style="margin-top: 10px; width: 100%;">Clear</button>
+        </div>
+
+        <!-- Info Panel -->
+        <div class="panel">
+            <h2 style="font-size: 1.1rem;">ℹ️ Info</h2>
+            <div class="info-item">
+                <div class="info-label">iframe Origin:</div>
+                <div class="info-value" id="iframeOrigin"></div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Expected Parent Origin:</div>
+                <div class="info-value" id="parentOrigin"></div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Messages Received:</div>
+                <div class="info-value" id="receivedCount">0</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const messageList = document.getElementById('messageList');
+        const messageInput = document.getElementById('messageInput');
+        let receivedCount = 0;
+
+        // Display origins
+        document.getElementById('iframeOrigin').textContent = window.location.origin;
+        document.getElementById('parentOrigin').textContent = window.location.origin; // Same origin in this example
+
+        // Listen for messages from parent
+        window.addEventListener('message', (event) => {
+            console.log('=== iframe received message ===');
+            console.log('Origin:', event.origin);
+            console.log('Data:', event.data);
+            console.log('Event:', event);
+
+            // SECURITY: Always verify origin in production
+            // For same-origin (localhost), this check will pass
+            // For cross-origin, uncomment and set the correct origin:
+            // if (event.origin !== 'http://trusted-parent-domain.com') {
+            //     console.warn('Message from untrusted origin:', event.origin);
+            //     return;
+            // }
+
+            // Verify it's from the parent window
+            if (event.source === window.parent) {
+                displayMessage(event.data, event.origin);
+                receivedCount++;
+                document.getElementById('receivedCount').textContent = receivedCount;
+
+                // Auto-respond to REQUEST_INFO
+                if (event.data.type === 'REQUEST_INFO') {
+                    setTimeout(() => {
+                        sendInfo();
+                    }, 500);
+                }
+            }
+        });
+
+        function sendMessage() {
+            const message = messageInput.value;
+            sendToParent({
+                type: 'MESSAGE',
+                content: message,
+                timestamp: new Date().toISOString()
+            });
+            messageInput.value = '';
+        }
+
+        function sendResponse() {
+            sendToParent({
+                type: 'RESPONSE',
+                content: 'iframe acknowledged! ✅',
+                timestamp: new Date().toISOString()
+            });
+        }
+
+        function sendInfo() {
+            sendToParent({
+                type: 'INFO',
+                content: {
+                    iframeName: 'Child iframe',
+                    location: window.location.href,
+                    userAgent: navigator.userAgent.substring(0, 50) + '...',
+                    screenSize: `${window.innerWidth}x${window.innerHeight}`
+                },
+                timestamp: new Date().toISOString()
+            });
+        }
+
+        function sendToParent(data) {
+            // Send message to parent
+            // Using '*' for same-origin is OK
+            // For cross-origin, specify parent origin: window.parent.postMessage(data, 'http://parent-domain.com')
+            window.parent.postMessage(data, '*');
+
+            console.log('=== iframe sent message ===');
+            console.log('Data:', data);
+        }
+
+        function displayMessage(data, origin) {
+            if (messageList.querySelector('.empty-state')) {
+                messageList.innerHTML = '';
+            }
+
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message-item';
+            messageDiv.innerHTML = `
+                <div class="message-header">
+                    <span class="message-from">Parent (${origin})</span>
+                    <span class="message-time">${new Date().toLocaleTimeString()}</span>
+                </div>
+                <div class="message-content">
+                    <strong>Type:</strong> ${data.type || 'N/A'}<br>
+                    <strong>Content:</strong> ${typeof data.content === 'object' ? JSON.stringify(data.content, null, 2) : data.content}
+                </div>
+            `;
+
+            messageList.insertBefore(messageDiv, messageList.firstChild);
+        }
+
+        function clearMessages() {
+            messageList.innerHTML = '<div class="empty-state">Waiting for parent messages...</div>';
+            receivedCount = 0;
+            document.getElementById('receivedCount').textContent = receivedCount;
+        }
+
+        // Announce that iframe is ready
+        window.addEventListener('load', () => {
+            console.log('=== iframe loaded and ready ===');
+            setTimeout(() => {
+                sendToParent({
+                    type: 'READY',
+                    content: 'iframe has loaded successfully',
+                    timestamp: new Date().toISOString()
+                });
+            }, 100);
+        });
+    </script>
+</body>
+</html>

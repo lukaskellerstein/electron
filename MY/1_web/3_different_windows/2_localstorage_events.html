@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>localStorage Events - Multi-Tab Communication</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .warning {
+            padding: 15px 30px;
+            background: #fff3cd;
+            border-bottom: 1px solid #ffeeba;
+            color: #856404;
+            font-size: 13px;
+        }
+
+        .warning strong {
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .status {
+            padding: 20px 30px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .status-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .status-label {
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .status-value {
+            font-family: 'Courier New', monospace;
+            padding: 4px 12px;
+            background: white;
+            border-radius: 4px;
+            border: 1px solid #dee2e6;
+        }
+
+        .status-value.active {
+            background: #d4edda;
+            color: #155724;
+            border-color: #c3e6cb;
+        }
+
+        .controls {
+            padding: 30px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #f093fb;
+        }
+
+        button {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(240, 147, 251, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button.secondary {
+            background: #6c757d;
+        }
+
+        button.danger {
+            background: #dc3545;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .messages {
+            padding: 30px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .messages h3 {
+            margin-bottom: 15px;
+            color: #495057;
+            font-size: 16px;
+        }
+
+        .message {
+            padding: 12px 16px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border-left: 4px solid #f093fb;
+            background: #f8f9fa;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .message-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 12px;
+        }
+
+        .message-type {
+            font-weight: 600;
+            color: #f093fb;
+        }
+
+        .message-time {
+            color: #6c757d;
+        }
+
+        .message-content {
+            color: #495057;
+            word-wrap: break-word;
+        }
+
+        .message.sent {
+            border-left-color: #28a745;
+            background: #d4edda;
+        }
+
+        .message.sent .message-type {
+            color: #28a745;
+        }
+
+        .message.received {
+            border-left-color: #007bff;
+            background: #cfe2ff;
+        }
+
+        .message.received .message-type {
+            color: #007bff;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #6c757d;
+            padding: 40px 20px;
+        }
+
+        .empty-state svg {
+            width: 64px;
+            height: 64px;
+            opacity: 0.5;
+            margin-bottom: 10px;
+        }
+
+        .instructions {
+            padding: 20px 30px;
+            background: #d1ecf1;
+            border-top: 1px solid #e9ecef;
+            color: #0c5460;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .instructions strong {
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .storage-info {
+            padding: 20px 30px;
+            background: #f8f9fa;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .storage-info h4 {
+            margin-bottom: 10px;
+            color: #495057;
+            font-size: 14px;
+        }
+
+        .storage-item {
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            padding: 8px;
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            margin-bottom: 5px;
+            word-wrap: break-word;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💾 localStorage Events</h1>
+            <p>Communication between multiple browser tabs using storage events</p>
+        </div>
+
+        <div class="warning">
+            <strong>⚠️ Important Note:</strong>
+            Storage events only fire in OTHER tabs, not the tab that made the change. This is different from BroadcastChannel which also sends to the same tab.
+        </div>
+
+        <div class="status">
+            <div class="status-item">
+                <span class="status-label">Tab ID:</span>
+                <span class="status-value" id="tabId">Generating...</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">Storage Listener:</span>
+                <span class="status-value active" id="listenerStatus">Active</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">Messages Sent:</span>
+                <span class="status-value" id="sentCount">0</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">Messages Received:</span>
+                <span class="status-value" id="receivedCount">0</span>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="input-group">
+                <input type="text" id="messageInput" placeholder="Type your message here..." />
+                <button onclick="sendMessage()">Send Message</button>
+            </div>
+            <div class="button-group">
+                <button class="secondary" onclick="sendPing()">Send Ping</button>
+                <button class="secondary" onclick="requestPresence()">Request All Tabs</button>
+                <button class="danger" onclick="clearMessages()">Clear Messages</button>
+            </div>
+        </div>
+
+        <div class="messages">
+            <h3>Message History</h3>
+            <div id="messageList">
+                <div class="empty-state">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                    </svg>
+                    <p>No messages yet. Open this page in multiple tabs to start chatting!</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="storage-info">
+            <h4>Current localStorage State:</h4>
+            <div id="storageState"></div>
+        </div>
+
+        <div class="instructions">
+            <strong>📝 Instructions:</strong>
+            Open this page in multiple browser tabs and send messages. Unlike BroadcastChannel, storage events only fire in OTHER tabs (not the one making the change). This is an older technique but widely supported.
+        </div>
+    </div>
+
+    <script>
+        // Generate unique tab ID
+        const TAB_ID = 'Tab-' + Math.random().toString(36).substr(2, 9);
+        document.getElementById('tabId').textContent = TAB_ID;
+
+        // Message counters
+        let sentCount = 0;
+        let receivedCount = 0;
+
+        // Storage keys
+        const MESSAGE_KEY = 'demo-message';
+        const PRESENCE_KEY = 'demo-presence';
+
+        // Initialize
+        console.log(`[${TAB_ID}] localStorage Events initialized`);
+
+        // Listen for storage events (only fires in OTHER tabs)
+        window.addEventListener('storage', (event) => {
+            console.log(`[${TAB_ID}] Storage event:`, event);
+
+            // Check if it's our message key
+            if (event.key === MESSAGE_KEY && event.newValue) {
+                try {
+                    const data = JSON.parse(event.newValue);
+                    const { type, tabId, message, timestamp } = data;
+
+                    // Don't process own messages (shouldn't happen but just in case)
+                    if (tabId === TAB_ID) return;
+
+                    receivedCount++;
+                    updateCounts();
+
+                    // Display message
+                    addMessage({
+                        type: 'received',
+                        messageType: type,
+                        content: message || `${type} from ${tabId}`,
+                        tabId: tabId,
+                        timestamp: timestamp
+                    });
+
+                    // Respond to presence request
+                    if (type === 'PRESENCE_REQUEST') {
+                        setTimeout(() => {
+                            sendPresenceResponse();
+                        }, Math.random() * 500); // Random delay to avoid collision
+                    }
+
+                    updateStorageDisplay();
+                } catch (error) {
+                    console.error('Error parsing message:', error);
+                }
+            }
+        });
+
+        // Send message
+        function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+
+            if (!message) {
+                alert('Please enter a message');
+                return;
+            }
+
+            const data = {
+                type: 'MESSAGE',
+                tabId: TAB_ID,
+                message: message,
+                timestamp: Date.now()
+            };
+
+            // Write to localStorage (will trigger storage event in OTHER tabs)
+            localStorage.setItem(MESSAGE_KEY, JSON.stringify(data));
+            console.log(`[${TAB_ID}] Sent:`, data);
+
+            sentCount++;
+            updateCounts();
+
+            // Display own message (storage event won't fire in this tab)
+            addMessage({
+                type: 'sent',
+                messageType: 'MESSAGE',
+                content: message,
+                tabId: TAB_ID,
+                timestamp: data.timestamp
+            });
+
+            input.value = '';
+            updateStorageDisplay();
+        }
+
+        // Send ping
+        function sendPing() {
+            const data = {
+                type: 'PING',
+                tabId: TAB_ID,
+                timestamp: Date.now()
+            };
+
+            localStorage.setItem(MESSAGE_KEY, JSON.stringify(data));
+            console.log(`[${TAB_ID}] Sent PING`);
+
+            sentCount++;
+            updateCounts();
+
+            addMessage({
+                type: 'sent',
+                messageType: 'PING',
+                content: 'Ping sent to all other tabs',
+                tabId: TAB_ID,
+                timestamp: data.timestamp
+            });
+
+            updateStorageDisplay();
+        }
+
+        // Request presence from all tabs
+        function requestPresence() {
+            const data = {
+                type: 'PRESENCE_REQUEST',
+                tabId: TAB_ID,
+                timestamp: Date.now()
+            };
+
+            localStorage.setItem(MESSAGE_KEY, JSON.stringify(data));
+            console.log(`[${TAB_ID}] Requesting presence from all tabs`);
+
+            sentCount++;
+            updateCounts();
+
+            addMessage({
+                type: 'sent',
+                messageType: 'PRESENCE_REQUEST',
+                content: 'Requesting all tabs to respond',
+                tabId: TAB_ID,
+                timestamp: data.timestamp
+            });
+
+            updateStorageDisplay();
+        }
+
+        // Send presence response
+        function sendPresenceResponse() {
+            const data = {
+                type: 'PRESENCE_RESPONSE',
+                tabId: TAB_ID,
+                timestamp: Date.now()
+            };
+
+            localStorage.setItem(MESSAGE_KEY, JSON.stringify(data));
+            console.log(`[${TAB_ID}] Sent presence response`);
+
+            sentCount++;
+            updateCounts();
+
+            addMessage({
+                type: 'sent',
+                messageType: 'PRESENCE_RESPONSE',
+                content: 'Presence response sent',
+                tabId: TAB_ID,
+                timestamp: data.timestamp
+            });
+
+            updateStorageDisplay();
+        }
+
+        // Add message to display
+        function addMessage({ type, messageType, content, tabId, timestamp }) {
+            const messageList = document.getElementById('messageList');
+
+            // Remove empty state
+            const emptyState = messageList.querySelector('.empty-state');
+            if (emptyState) {
+                emptyState.remove();
+            }
+
+            const messageEl = document.createElement('div');
+            messageEl.className = `message ${type}`;
+
+            const time = new Date(timestamp).toLocaleTimeString();
+
+            messageEl.innerHTML = `
+                <div class="message-header">
+                    <span class="message-type">${messageType}</span>
+                    <span class="message-time">${time}</span>
+                </div>
+                <div class="message-content">
+                    <strong>${tabId}:</strong> ${content}
+                </div>
+            `;
+
+            messageList.appendChild(messageEl);
+            messageList.scrollTop = messageList.scrollHeight;
+        }
+
+        // Update message counts
+        function updateCounts() {
+            document.getElementById('sentCount').textContent = sentCount;
+            document.getElementById('receivedCount').textContent = receivedCount;
+        }
+
+        // Update storage display
+        function updateStorageDisplay() {
+            const storageState = document.getElementById('storageState');
+            const messageData = localStorage.getItem(MESSAGE_KEY);
+
+            if (messageData) {
+                try {
+                    const parsed = JSON.parse(messageData);
+                    storageState.innerHTML = `
+                        <div class="storage-item">
+                            <strong>Key:</strong> ${MESSAGE_KEY}<br>
+                            <strong>Value:</strong> ${JSON.stringify(parsed, null, 2)}
+                        </div>
+                    `;
+                } catch (error) {
+                    storageState.innerHTML = `
+                        <div class="storage-item">
+                            <strong>Key:</strong> ${MESSAGE_KEY}<br>
+                            <strong>Value:</strong> ${messageData}
+                        </div>
+                    `;
+                }
+            } else {
+                storageState.innerHTML = '<div class="storage-item">No messages in localStorage yet</div>';
+            }
+        }
+
+        // Clear messages
+        function clearMessages() {
+            const messageList = document.getElementById('messageList');
+            messageList.innerHTML = `
+                <div class="empty-state">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                    </svg>
+                    <p>No messages yet. Open this page in multiple tabs to start chatting!</p>
+                </div>
+            `;
+            sentCount = 0;
+            receivedCount = 0;
+            updateCounts();
+        }
+
+        // Handle Enter key
+        document.getElementById('messageInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        // Initial storage display
+        updateStorageDisplay();
+
+        // Cleanup on page unload
+        window.addEventListener('beforeunload', () => {
+            console.log(`[${TAB_ID}] Tab closing`);
+        });
+    </script>
+</body>
+</html>

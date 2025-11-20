@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simplest Web</title>
+
+    <!-- IS Loaded First -->
+    <script src="index.js"></script>
+</head>
+<body>
+
+     <!-- IS Loaded Second -->
+    <script>
+        window.addEventListener("message", (ev) =>{
+            console.log("New message (subscribed from index.html)")
+            console.log(ev)
+        })
+
+        window.addEventListener("my-message", (ev) =>{
+            console.log("New my-message (subscribed from index.html)")
+            console.log(ev)
+        })
+        
+        window.addEventListener("my-custom-message", (ev) =>{
+            console.log("New my-custom-message (subscribed from index.html)")
+            console.log(ev)
+        })
+
+        // Overkill for communication WITHIN the same window
+        window.postMessage("Hello 1 (message send from index.html)")
+        window.postMessage("Hello 2 (message send from index.html)")
+
+        // Custom message
+        window.dispatchEvent(new MessageEvent("my-message", { data: "Holla 1 (my-message send from index.html)" }))
+
+        // Custom event
+        window.dispatchEvent(new CustomEvent("my-custom-message", { detail: "Holla 2 (my-custom-message send from index.html)" }))
+
+    </script>
+    
+</body>
+</html>

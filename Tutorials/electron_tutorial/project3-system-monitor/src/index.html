@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'"
+    />
+    <title>System Monitor</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="header">
+        <h1>📊 System Monitor</h1>
+        <div class="header-info">
+          <span id="hostname">Loading...</span>
+        </div>
+      </header>
+
+      <main class="main">
+        <div class="grid">
+          <!-- CPU Card -->
+          <div class="card">
+            <div class="card-header">
+              <h2>CPU Usage</h2>
+              <span class="cpu-value" id="cpuValue">0%</span>
+            </div>
+            <div class="chart-container">
+              <canvas id="cpuChart"></canvas>
+            </div>
+            <div class="card-footer">
+              <p id="cpuModel">Loading...</p>
+              <p id="cpuCount">0 cores</p>
+            </div>
+          </div>
+
+          <!-- Memory Card -->
+          <div class="card">
+            <div class="card-header">
+              <h2>Memory Usage</h2>
+              <span class="memory-value" id="memoryValue">0%</span>
+            </div>
+            <div class="chart-container">
+              <canvas id="memoryChart"></canvas>
+            </div>
+            <div class="card-footer">
+              <p id="memoryUsed">0 GB used</p>
+              <p id="memoryTotal">of 0 GB total</p>
+            </div>
+          </div>
+
+          <!-- System Info Card -->
+          <div class="card">
+            <div class="card-header">
+              <h2>System Information</h2>
+            </div>
+            <div class="info-list">
+              <div class="info-item">
+                <span class="info-label">Platform:</span>
+                <span class="info-value" id="platform">-</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Architecture:</span>
+                <span class="info-value" id="arch">-</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Uptime:</span>
+                <span class="info-value" id="uptime">-</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Free Memory:</span>
+                <span class="info-value" id="freeMem">-</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Alerts Card -->
+          <div class="card">
+            <div class="card-header">
+              <h2>Alerts</h2>
+            </div>
+            <div class="alerts-container" id="alerts">
+              <p class="alert-placeholder">No alerts</p>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script src="../node_modules/chart.js/dist/chart.umd.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

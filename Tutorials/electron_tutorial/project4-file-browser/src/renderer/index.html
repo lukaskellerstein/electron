@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'"
+    />
+    <title>File Browser</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="header">
+        <h1>📂 File Browser</h1>
+      </header>
+
+      <div class="toolbar">
+        <button id="backBtn" class="btn" title="Back">←</button>
+        <button id="upBtn" class="btn" title="Up">↑</button>
+        <button id="homeBtn" class="btn" title="Home">🏠</button>
+        <div class="breadcrumb" id="breadcrumb"></div>
+        <div class="toolbar-actions">
+          <button id="newFolderBtn" class="btn btn-primary">New Folder</button>
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="Search..."
+            class="search-input"
+          />
+        </div>
+      </div>
+
+      <main class="main">
+        <div class="file-list" id="fileList">
+          <div class="loading">Loading...</div>
+        </div>
+      </main>
+
+      <footer class="footer">
+        <span id="statusText">Ready</span>
+        <span id="itemCount">0 items</span>
+      </footer>
+    </div>
+
+    <!-- Context Menu -->
+    <div id="contextMenu" class="context-menu">
+      <div class="context-menu-item" data-action="open">Open</div>
+      <div class="context-menu-item" data-action="open-in-explorer">
+        Show in Explorer
+      </div>
+      <div class="context-menu-separator"></div>
+      <div class="context-menu-item" data-action="rename">Rename</div>
+      <div class="context-menu-item" data-action="delete">Delete</div>
+      <div class="context-menu-separator"></div>
+      <div class="context-menu-item" data-action="properties">Properties</div>
+    </div>
+
+    <!-- Properties Modal -->
+    <div id="propertiesModal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2>Properties</h2>
+          <button class="modal-close" id="closePropertiesModal">&times;</button>
+        </div>
+        <div class="modal-body" id="propertiesContent"></div>
+      </div>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>

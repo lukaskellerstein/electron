@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Example 3.3: Advanced IPC Patterns</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🚀 Advanced IPC Patterns</h1>
+      <p class="subtitle">Timeouts, Retries, Streaming, Cancellation, Batching, Rate Limiting</p>
+    </header>
+
+    <div class="grid-2col">
+      <!-- Pattern 1: Timeout -->
+      <section class="card">
+        <h2>⏱️ Pattern 1: Timeout</h2>
+        <p>Operations that must complete within a time limit.</p>
+
+        <div class="form-group">
+          <label>Operation Delay (ms):</label>
+          <input type="number" id="timeoutDelay" class="input" value="2000" min="100" max="10000">
+        </div>
+
+        <div class="form-group">
+          <label>Timeout Limit (ms):</label>
+          <input type="number" id="timeoutLimit" class="input" value="3000" min="100" max="10000">
+        </div>
+
+        <div class="form-group">
+          <label>
+            <input type="checkbox" id="timeoutShouldFail"> Simulate Failure
+          </label>
+        </div>
+
+        <button onclick="testTimeout()" class="btn-primary">Test Timeout</button>
+
+        <div id="timeoutResult" class="info-box" style="display: none; margin-top: 15px;"></div>
+      </section>
+
+      <!-- Pattern 2: Retry with Backoff -->
+      <section class="card">
+        <h2>🔄 Pattern 2: Retry with Exponential Backoff</h2>
+        <p>Automatically retry failed operations with increasing delays.</p>
+
+        <div class="form-group">
+          <label>Failure Rate (0-1):</label>
+          <input type="number" id="failureRate" class="input" value="0.5" min="0" max="1" step="0.1">
+        </div>
+
+        <div class="form-group">
+          <label>Max Attempts:</label>
+          <input type="number" id="maxAttempts" class="input" value="3" min="1" max="10">
+        </div>
+
+        <button onclick="testRetry()" class="btn-primary">Test Retry</button>
+
+        <div id="retryResult" class="info-box" style="display: none; margin-top: 15px;"></div>
+        <div id="retryLog" class="event-log" style="margin-top: 15px; max-height: 150px;"></div>
+      </section>
+    </div>
+
+    <!-- Pattern 3: Streaming -->
+    <section class="card">
+      <h2>📊 Pattern 3: Data Streaming</h2>
+      <p>Stream large datasets in chunks with progress tracking.</p>
+
+      <div class="form-group">
+        <label>Number of Chunks:</label>
+        <input type="number" id="chunkCount" class="input" value="20" min="5" max="100">
+      </div>
+
+      <div class="form-group">
+        <label>Interval (ms):</label>
+        <input type="number" id="chunkInterval" class="input" value="200" min="50" max="1000">
+      </div>
+
+      <div class="button-group">
+        <button onclick="startStream()" class="btn-primary" id="startStreamBtn">Start Stream</button>
+        <button onclick="stopStream()" class="btn-danger" id="stopStreamBtn" disabled>Stop Stream</button>
+      </div>
+
+      <div class="progress-container" style="margin-top: 15px;">
+        <div class="progress-bar">
+          <div id="streamProgress" class="progress-fill" style="width: 0%"></div>
+        </div>
+        <div id="streamProgressText" class="progress-text">0%</div>
+      </div>
+
+      <div id="streamLog" class="event-log" style="margin-top: 15px; max-height: 200px;"></div>
+    </section>
+
+    <!-- Pattern 4: Cancellable Operations -->
+    <section class="card">
+      <h2>❌ Pattern 4: Cancellable Operations</h2>
+      <p>Long-running operations that can be cancelled mid-execution.</p>
+
+      <div class="form-group">
+        <label>Duration (ms):</label>
+        <input type="number" id="cancellableDuration" class="input" value="5000" min="1000" max="30000">
+      </div>
+
+      <div class="button-group">
+        <button onclick="startCancellable()" class="btn-primary" id="startCancellableBtn">Start Operation</button>
+        <button onclick="cancelCancellable()" class="btn-danger" id="cancelCancellableBtn" disabled>Cancel</button>
+      </div>
+
+      <div class="progress-container" style="margin-top: 15px;">
+        <div class="progress-bar">
+          <div id="cancellableProgress" class="progress-fill" style="width: 0%"></div>
+        </div>
+        <div id="cancellableProgressText" class="progress-text">0%</div>
+      </div>
+
+      <div id="cancellableResult" class="info-box" style="display: none; margin-top: 15px;"></div>
+    </section>
+
+    <div class="grid-2col">
+      <!-- Pattern 5: Batch Operations -->
+      <section class="card">
+        <h2>📦 Pattern 5: Batch Operations</h2>
+        <p>Process multiple operations sequentially with progress tracking.</p>
+
+        <div class="form-group">
+          <label>Number of Operations:</label>
+          <input type="number" id="batchCount" class="input" value="10" min="1" max="50">
+        </div>
+
+        <button onclick="testBatch()" class="btn-primary">Run Batch</button>
+
+        <div class="progress-container" style="margin-top: 15px;">
+          <div class="progress-bar">
+            <div id="batchProgress" class="progress-fill" style="width: 0%"></div>
+          </div>
+          <div id="batchProgressText" class="progress-text">0%</div>
+        </div>
+
+        <div id="batchResult" class="info-box" style="display: none; margin-top: 15px;"></div>
+      </section>
+
+      <!-- Pattern 6: Rate Limiting -->
+      <section class="card">
+        <h2>🚦 Pattern 6: Rate Limiting</h2>
+        <p>Limit request rate to 5 requests/second.</p>
+
+        <button onclick="testRateLimit()" class="btn-primary">Send 10 Requests</button>
+
+        <div id="rateLimitResult" class="info-box" style="display: none; margin-top: 15px;"></div>
+        <div id="rateLimitLog" class="event-log" style="margin-top: 15px; max-height: 200px;"></div>
+      </section>
+    </div>
+
+    <!-- Pattern 7: Request Queue -->
+    <section class="card">
+      <h2>📋 Pattern 7: Request Queue</h2>
+      <p>Queue requests to process one at a time (client-side).</p>
+
+      <button onclick="testQueue()" class="btn-primary">Test Queue (10 requests)</button>
+
+      <div id="queueStats" class="stats-grid" style="margin-top: 15px;">
+        <div class="stat-card">
+          <div class="stat-value" id="queueSize">0</div>
+          <div class="stat-label">Queue Size</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="queueProcessed">0</div>
+          <div class="stat-label">Processed</div>
+        </div>
+      </div>
+
+      <div id="queueLog" class="event-log" style="margin-top: 15px; max-height: 200px;"></div>
+    </section>
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>

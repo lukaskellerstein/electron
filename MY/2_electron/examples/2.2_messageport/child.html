@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MessagePort - Child Window</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>⚡ Child Window</h1>
+      <div class="window-info">
+        <span id="windowId" class="badge">Loading...</span>
+      </div>
+    </header>
+
+    <section class="card">
+      <h2>📊 Message Statistics</h2>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-value" id="directReceived">0</div>
+          <div class="stat-label">Direct Received</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="relayReceived">0</div>
+          <div class="stat-label">Relay Received</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>📨 Incoming Messages</h2>
+      <div id="messageLog" class="message-log">
+        <div class="empty-state">No messages received yet</div>
+      </div>
+    </section>
+  </div>
+
+  <script src="child-renderer.js"></script>
+</body>
+</html>

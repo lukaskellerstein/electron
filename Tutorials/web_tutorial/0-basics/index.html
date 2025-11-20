@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Communication Basics - Overview</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 3em;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            color: rgba(255,255,255,0.9);
+            margin-bottom: 20px;
+        }
+
+        .intro {
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 20px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+            color: white;
+            line-height: 1.6;
+        }
+
+        .examples-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .example-card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .example-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+
+        .example-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+
+        .example-card h2 {
+            color: #4facfe;
+            margin-bottom: 10px;
+            font-size: 1.5em;
+        }
+
+        .example-card p {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .features {
+            list-style: none;
+            margin-bottom: 20px;
+        }
+
+        .features li {
+            padding: 5px 0;
+            color: #555;
+            font-size: 0.9em;
+        }
+
+        .features li::before {
+            content: "✓ ";
+            color: #28a745;
+            font-weight: bold;
+            margin-right: 8px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background: #4facfe;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn:hover {
+            background: #2d9bee;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(79, 172, 254, 0.4);
+        }
+
+        .nav-buttons {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 10px;
+        }
+
+        .nav-buttons a {
+            display: inline-block;
+            background: white;
+            color: #4facfe;
+            padding: 12px 30px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 600;
+            margin: 0 10px;
+            transition: all 0.3s;
+        }
+
+        .nav-buttons a:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        @media (max-width: 768px) {
+            .examples-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎓 Communication Basics</h1>
+            <p class="subtitle">Foundation concepts for web communication</p>
+
+            <div class="intro">
+                <h2 style="margin-bottom: 15px;">📚 Start Your Learning Journey Here</h2>
+                <p>
+                    Before diving into advanced communication patterns like postMessage, Web Workers, and Service Workers,
+                    it's essential to understand the fundamental building blocks. These two tutorials will give you
+                    a solid foundation:
+                </p>
+            </div>
+        </header>
+
+        <div class="examples-grid">
+            <!-- Tutorial 1 -->
+            <div class="example-card" onclick="window.location.href='1-events-callbacks-promises.html'">
+                <div class="example-icon">⚡</div>
+                <h2>1. Events, Callbacks & Promises</h2>
+                <p>
+                    Learn the core asynchronous programming concepts that power all web communication.
+                </p>
+                <ul class="features">
+                    <li>Event listeners (click, input, keyboard)</li>
+                    <li>Callback functions and "callback hell"</li>
+                    <li>Promises and promise chaining</li>
+                    <li>Async/Await modern syntax</li>
+                    <li>Custom events and DOM communication</li>
+                    <li>13 interactive demos</li>
+                </ul>
+                <a href="1-events-callbacks-promises.html" class="btn">Start Learning →</a>
+            </div>
+
+            <!-- Tutorial 2 -->
+            <div class="example-card" onclick="window.location.href='2-global-objects-communication.html'">
+                <div class="example-icon">🌐</div>
+                <h2>2. Global Objects Communication</h2>
+                <p>
+                    Discover how to use window, document, navigator, and other global objects for communication.
+                </p>
+                <ul class="features">
+                    <li>Window object (properties, methods, events)</li>
+                    <li>Document object and DOM manipulation</li>
+                    <li>Navigator (browser info, geolocation)</li>
+                    <li>Location & History APIs</li>
+                    <li>localStorage & sessionStorage</li>
+                    <li>Console methods and debugging</li>
+                </ul>
+                <a href="2-global-objects-communication.html" class="btn">Explore Objects →</a>
+            </div>
+        </div>
+
+        <div class="nav-buttons">
+            <a href="../index.html">← Back to Main Overview</a>
+            <a href="../1-postmessage-parent.html">Continue to Example 1 →</a>
+        </div>
+    </div>
+</body>
+</html>

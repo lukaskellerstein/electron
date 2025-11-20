@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Tab Communication - Comparison</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 16px;
+        }
+
+        .intro {
+            padding: 30px 40px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .intro h2 {
+            color: #495057;
+            margin-bottom: 15px;
+            font-size: 24px;
+        }
+
+        .intro p {
+            color: #6c757d;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .methods {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            padding: 40px;
+        }
+
+        .method-card {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .method-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .method-header {
+            padding: 25px;
+            color: white;
+            text-align: center;
+        }
+
+        .method-header h3 {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .method-header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .method-card:nth-child(1) .method-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .method-card:nth-child(2) .method-header {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .method-card:nth-child(3) .method-header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .method-content {
+            padding: 25px;
+        }
+
+        .method-content h4 {
+            color: #495057;
+            margin-bottom: 12px;
+            font-size: 16px;
+        }
+
+        .pros, .cons {
+            margin-bottom: 20px;
+        }
+
+        .pros ul, .cons ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .pros li, .cons li {
+            padding: 8px 0;
+            padding-left: 25px;
+            position: relative;
+            line-height: 1.5;
+            font-size: 14px;
+            color: #495057;
+        }
+
+        .pros li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #28a745;
+            font-weight: bold;
+        }
+
+        .cons li:before {
+            content: "✗";
+            position: absolute;
+            left: 0;
+            color: #dc3545;
+            font-weight: bold;
+        }
+
+        .method-button {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-align: center;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .method-card:nth-child(2) .method-button {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .method-card:nth-child(3) .method-button {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .method-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .comparison {
+            padding: 40px;
+            background: #f8f9fa;
+        }
+
+        .comparison h2 {
+            color: #495057;
+            margin-bottom: 20px;
+            font-size: 24px;
+            text-align: center;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .comparison-table th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: 600;
+        }
+
+        .comparison-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .comparison-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .check {
+            color: #28a745;
+            font-weight: bold;
+        }
+
+        .cross {
+            color: #dc3545;
+            font-weight: bold;
+        }
+
+        .footer {
+            padding: 30px 40px;
+            background: #f8f9fa;
+            border-top: 1px solid #e9ecef;
+            text-align: center;
+            color: #6c757d;
+        }
+
+        .footer a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 768px) {
+            .methods {
+                grid-template-columns: 1fr;
+            }
+
+            .comparison-table {
+                font-size: 13px;
+            }
+
+            .comparison-table th,
+            .comparison-table td {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌐 Multi-Tab Communication Methods</h1>
+            <p>Compare three different approaches for communication between browser tabs</p>
+        </div>
+
+        <div class="intro">
+            <h2>Overview</h2>
+            <p>
+                When building web applications that need to communicate between multiple browser tabs or windows,
+                you have several options. Each method has its own strengths and use cases.
+            </p>
+            <p>
+                This tutorial demonstrates three popular approaches: <strong>BroadcastChannel API</strong>,
+                <strong>localStorage Events</strong>, and <strong>SharedWorker</strong>.
+            </p>
+        </div>
+
+        <div class="methods">
+            <!-- BroadcastChannel -->
+            <div class="method-card">
+                <div class="method-header">
+                    <h3>🔊 BroadcastChannel</h3>
+                    <p>Modern API for pub/sub messaging</p>
+                </div>
+                <div class="method-content">
+                    <h4>Pros:</h4>
+                    <div class="pros">
+                        <ul>
+                            <li>Simple and straightforward API</li>
+                            <li>Purpose-built for cross-tab communication</li>
+                            <li>Messages sent to same tab included</li>
+                            <li>No storage overhead</li>
+                            <li>Good browser support (modern browsers)</li>
+                        </ul>
+                    </div>
+
+                    <h4>Cons:</h4>
+                    <div class="cons">
+                        <ul>
+                            <li>Not supported in older browsers</li>
+                            <li>Same-origin only</li>
+                            <li>No message history</li>
+                        </ul>
+                    </div>
+
+                    <a href="1_broadcast_channel.html" class="method-button">Try BroadcastChannel Demo</a>
+                </div>
+            </div>
+
+            <!-- localStorage Events -->
+            <div class="method-card">
+                <div class="method-header">
+                    <h3>💾 localStorage Events</h3>
+                    <p>Classic approach using storage events</p>
+                </div>
+                <div class="method-content">
+                    <h4>Pros:</h4>
+                    <div class="pros">
+                        <ul>
+                            <li>Excellent browser support (all browsers)</li>
+                            <li>Simple to understand</li>
+                            <li>Data persists across sessions</li>
+                            <li>Can inspect in DevTools</li>
+                        </ul>
+                    </div>
+
+                    <h4>Cons:</h4>
+                    <div class="cons">
+                        <ul>
+                            <li>Events don't fire in same tab</li>
+                            <li>Limited to 5-10MB storage</li>
+                            <li>Only string data (need JSON)</li>
+                            <li>Potential race conditions</li>
+                            <li>Not meant for messaging</li>
+                        </ul>
+                    </div>
+
+                    <a href="2_localstorage_events.html" class="method-button">Try localStorage Demo</a>
+                </div>
+            </div>
+
+            <!-- SharedWorker -->
+            <div class="method-card">
+                <div class="method-header">
+                    <h3>👥 SharedWorker</h3>
+                    <p>Centralized worker hub</p>
+                </div>
+                <div class="method-content">
+                    <h4>Pros:</h4>
+                    <div class="pros">
+                        <ul>
+                            <li>Central message hub with state</li>
+                            <li>Can add business logic in worker</li>
+                            <li>Worker persists between tabs</li>
+                            <li>Connection tracking built-in</li>
+                            <li>Can manage shared resources</li>
+                        </ul>
+                    </div>
+
+                    <h4>Cons:</h4>
+                    <div class="cons">
+                        <ul>
+                            <li>More complex to set up</li>
+                            <li>Limited browser support</li>
+                            <li>Harder to debug</li>
+                            <li>Requires separate worker file</li>
+                        </ul>
+                    </div>
+
+                    <a href="3_shared_worker.html" class="method-button">Try SharedWorker Demo</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="comparison">
+            <h2>Feature Comparison</h2>
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>Feature</th>
+                        <th>BroadcastChannel</th>
+                        <th>localStorage Events</th>
+                        <th>SharedWorker</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Browser Support</strong></td>
+                        <td>Modern browsers</td>
+                        <td><span class="check">✓</span> All browsers</td>
+                        <td>Chrome, Edge, Firefox</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Same-tab Messaging</strong></td>
+                        <td><span class="check">✓</span> Yes</td>
+                        <td><span class="cross">✗</span> No</td>
+                        <td><span class="check">✓</span> Yes</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Setup Complexity</strong></td>
+                        <td><span class="check">✓</span> Easy</td>
+                        <td><span class="check">✓</span> Easy</td>
+                        <td><span class="cross">✗</span> Moderate</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Message Persistence</strong></td>
+                        <td><span class="cross">✗</span> No</td>
+                        <td><span class="check">✓</span> Yes</td>
+                        <td><span class="cross">✗</span> No</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Central State</strong></td>
+                        <td><span class="cross">✗</span> No</td>
+                        <td><span class="cross">✗</span> No</td>
+                        <td><span class="check">✓</span> Yes</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Connection Tracking</strong></td>
+                        <td>Manual</td>
+                        <td>Manual</td>
+                        <td><span class="check">✓</span> Built-in</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Debugging</strong></td>
+                        <td><span class="check">✓</span> Easy</td>
+                        <td><span class="check">✓</span> Easy</td>
+                        <td>Harder</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Data Size Limit</strong></td>
+                        <td>None (structured clone)</td>
+                        <td>5-10MB total</td>
+                        <td>None (structured clone)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Best Use Case</strong></td>
+                        <td>General messaging</td>
+                        <td>Legacy support</td>
+                        <td>Complex coordination</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="footer">
+            <p>
+                <strong>Recommendation:</strong> Use <strong>BroadcastChannel</strong> for most modern applications.
+                Use <strong>localStorage Events</strong> only if you need to support older browsers.
+                Use <strong>SharedWorker</strong> when you need centralized state management or complex coordination logic.
+            </p>
+            <p style="margin-top: 15px;">
+                <a href="../CLAUDE.md">← Back to Tutorial Index</a>
+            </p>
+        </div>
+    </div>
+</body>
+</html>

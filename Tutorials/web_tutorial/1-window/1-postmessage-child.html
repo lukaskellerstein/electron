@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Child Iframe - postMessage Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 2em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .panel {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+
+        .panel h2 {
+            color: #f5576c;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            border-bottom: 2px solid #f5576c;
+            padding-bottom: 10px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .input-group input,
+        .input-group select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus,
+        .input-group select:focus {
+            outline: none;
+            border-color: #f5576c;
+        }
+
+        button {
+            background: #f5576c;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+            margin-right: 10px;
+        }
+
+        button:hover {
+            background: #e4465b;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(245, 87, 108, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button.secondary {
+            background: #6c757d;
+        }
+
+        button.secondary:hover {
+            background: #5a6268;
+        }
+
+        .messages {
+            height: 250px;
+            overflow-y: auto;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            padding: 15px;
+            background: #f8f9fa;
+        }
+
+        .message {
+            margin-bottom: 12px;
+            padding: 12px;
+            border-radius: 8px;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .message.from-parent {
+            background: #e3f2fd;
+            border-left: 4px solid #2196F3;
+        }
+
+        .message.from-iframe {
+            background: #f3e5f5;
+            border-left: 4px solid #9c27b0;
+        }
+
+        .message.error {
+            background: #ffebee;
+            border-left: 4px solid #f44336;
+        }
+
+        .message-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .message-source {
+            font-weight: 600;
+        }
+
+        .message-time {
+            font-style: italic;
+        }
+
+        .message-content {
+            color: #333;
+            word-wrap: break-word;
+        }
+
+        .info-box {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        .info-box strong {
+            color: #856404;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 Child Iframe Window</h1>
+
+        <div class="info-box">
+            <strong>ℹ️ Info:</strong> This iframe can send and receive messages from the parent window using the postMessage API with origin verification.
+        </div>
+
+        <!-- Reply Panel -->
+        <div class="panel">
+            <h2>📤 Send Reply to Parent</h2>
+
+            <div class="input-group">
+                <label for="replyType">Reply Type:</label>
+                <select id="replyType">
+                    <option value="RESPONSE">Response</option>
+                    <option value="TEXT">Text Message</option>
+                    <option value="ACK">Acknowledgment</option>
+                    <option value="DATA">JSON Data</option>
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label for="replyInput">Message:</label>
+                <input type="text" id="replyInput" placeholder="Type your reply...">
+            </div>
+
+            <div>
+                <button onclick="sendReply()">📤 Send Reply</button>
+                <button class="secondary" onclick="sendAutoReply()">🤖 Auto Reply</button>
+            </div>
+        </div>
+
+        <!-- Message Display -->
+        <div class="panel">
+            <h2>📨 Message History</h2>
+            <div id="messages" class="messages"></div>
+        </div>
+    </div>
+
+    <script>
+        const replyInput = document.getElementById('replyInput');
+        const replyType = document.getElementById('replyType');
+        const messagesDiv = document.getElementById('messages');
+
+        // Security: Define allowed origin (parent window)
+        const ALLOWED_ORIGIN = window.location.origin;
+
+        console.log('Child iframe loaded, allowed origin:', ALLOWED_ORIGIN);
+
+        // Listen for messages from parent
+        window.addEventListener('message', (event) => {
+            console.log('Child received message event:', event);
+
+            // SECURITY: Verify origin
+            if (event.origin !== ALLOWED_ORIGIN) {
+                console.error('Message from unauthorized origin:', event.origin);
+                addErrorMessage(`Blocked message from unauthorized origin: ${event.origin}`);
+                return;
+            }
+
+            // Verify source is the parent window
+            if (event.source !== window.parent) {
+                console.error('Message from unknown source');
+                addErrorMessage('Message from unknown source');
+                return;
+            }
+
+            console.log('Child received valid message:', event.data);
+            addMessage('from-parent', 'Parent', event.data);
+
+            // Auto-respond to certain message types
+            if (event.data.type === 'GREETING') {
+                setTimeout(() => {
+                    sendAutoReply('Thanks for the greeting!');
+                }, 500);
+            } else if (event.data.type === 'COMMAND') {
+                handleCommand(event.data.payload);
+            }
+        });
+
+        function sendReply() {
+            const text = replyInput.value.trim();
+            if (!text) {
+                alert('Please enter a message');
+                return;
+            }
+
+            const type = replyType.value;
+            let payload;
+
+            // Handle different message types
+            if (type === 'DATA') {
+                try {
+                    payload = JSON.parse(text);
+                } catch (e) {
+                    payload = { data: text, random: Math.random() };
+                }
+            } else {
+                payload = text;
+            }
+
+            const message = {
+                type: type,
+                payload: payload,
+                timestamp: new Date().toISOString()
+            };
+
+            console.log('Child sending:', message);
+
+            // Send message to parent
+            window.parent.postMessage(message, ALLOWED_ORIGIN);
+
+            // Display sent message
+            addMessage('from-iframe', 'Iframe', message);
+
+            // Clear input
+            replyInput.value = '';
+        }
+
+        function sendAutoReply(text = null) {
+            const defaultReplies = [
+                'Message received!',
+                'Roger that!',
+                'Got it, thanks!',
+                'Acknowledged',
+                'Message understood'
+            ];
+
+            const payload = text || defaultReplies[Math.floor(Math.random() * defaultReplies.length)];
+
+            const message = {
+                type: 'ACK',
+                payload: payload,
+                timestamp: new Date().toISOString()
+            };
+
+            console.log('Child sending auto-reply:', message);
+
+            window.parent.postMessage(message, ALLOWED_ORIGIN);
+            addMessage('from-iframe', 'Iframe', message);
+        }
+
+        function handleCommand(command) {
+            console.log('Handling command:', command);
+
+            let response = '';
+
+            if (typeof command === 'string') {
+                command = command.toLowerCase();
+
+                if (command.includes('ping')) {
+                    response = 'Pong!';
+                } else if (command.includes('hello')) {
+                    response = 'Hello from iframe!';
+                } else if (command.includes('status')) {
+                    response = 'Iframe is running smoothly!';
+                } else if (command.includes('time')) {
+                    response = `Current time: ${new Date().toLocaleString()}`;
+                } else {
+                    response = `Executed command: ${command}`;
+                }
+            } else {
+                response = 'Command received (object)';
+            }
+
+            setTimeout(() => {
+                window.parent.postMessage({
+                    type: 'RESPONSE',
+                    payload: response,
+                    timestamp: new Date().toISOString()
+                }, ALLOWED_ORIGIN);
+
+                addMessage('from-iframe', 'Iframe', {
+                    type: 'RESPONSE',
+                    payload: response,
+                    timestamp: new Date().toISOString()
+                });
+            }, 300);
+        }
+
+        function addMessage(className, source, message) {
+            const messageEl = document.createElement('div');
+            messageEl.className = `message ${className}`;
+
+            const time = new Date(message.timestamp || Date.now()).toLocaleTimeString();
+
+            let content = message.payload;
+            if (typeof content === 'object') {
+                content = JSON.stringify(content, null, 2);
+            }
+
+            messageEl.innerHTML = `
+                <div class="message-header">
+                    <span class="message-source">${source} [${message.type}]</span>
+                    <span class="message-time">${time}</span>
+                </div>
+                <div class="message-content">${escapeHtml(String(content))}</div>
+            `;
+
+            messagesDiv.appendChild(messageEl);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        function addErrorMessage(text) {
+            const messageEl = document.createElement('div');
+            messageEl.className = 'message error';
+
+            const time = new Date().toLocaleTimeString();
+
+            messageEl.innerHTML = `
+                <div class="message-header">
+                    <span class="message-source">⚠️ Error</span>
+                    <span class="message-time">${time}</span>
+                </div>
+                <div class="message-content">${escapeHtml(text)}</div>
+            `;
+
+            messagesDiv.appendChild(messageEl);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Send reply on Enter key
+        replyInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendReply();
+            }
+        });
+
+        // Notify parent that iframe is ready
+        window.addEventListener('load', () => {
+            console.log('Child iframe fully loaded');
+        });
+    </script>
+</body>
+</html>
